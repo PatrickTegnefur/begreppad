@@ -4,7 +4,7 @@
      variant   en färdig layout (korsord och ordgömma), så att alla elever får samma
      minne     { las(), spara(data) }, finns bara när en elev övar
    Korsord och ordgömma lämnar tillbaka sin variant, så att den kan läggas i en elevlänk. */
-const OVNINGAR = {};
+const OVNINGAR = {}, HJALP = {};   // HJALP: det som utskriften också behöver
 {
 const blanda = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 /* Samma regel överallt: siffror och é följer med, mellanslag och bindestreck tas bort */
@@ -15,14 +15,14 @@ const bredd = ruta => ruta.clientWidth - 2 * parseFloat(getComputedStyle(ruta).p
 function byggKorsord(ord) {
   let bast = null;
   for (let v = 0; v < 80; v++) {
-    const rut = new Map(), lagda = [], n = (x, y) => x + ',' + y;
+    const rut = new Map(), upptagen = new Set(), lagda = [], n = (x, y) => x + ',' + y;
     const passar = (s, x, y, h) => {
       const dx = h ? 1 : 0, dy = h ? 0 : 1; let kors = 0;
       if (rut.has(n(x - dx, y - dy)) || rut.has(n(x + dx * s.length, y + dy * s.length))) return -1;
-      for (let i = 0; i < s.length; i++) { const cx = x + dx * i, cy = y + dy * i, b = rut.get(n(cx, cy)); if (b) { if (b !== s[i]) return -1; kors++; } else if (rut.has(n(cx + dy, cy + dx)) || rut.has(n(cx - dy, cy - dx))) return -1; }
+      for (let i = 0; i < s.length; i++) { const cx = x + dx * i, cy = y + dy * i, b = rut.get(n(cx, cy)); if (b) { if (b !== s[i] || upptagen.has(n(cx, cy) + h)) return -1; kors++; }   /* samma riktning = orden ligger ovanpå varandra */ else if (rut.has(n(cx + dy, cy + dx)) || rut.has(n(cx - dy, cy - dx))) return -1; }
       return kors;
     };
-    const lagg = (o, x, y, h) => { [...o.s].forEach((b, i) => rut.set(n(x + (h ? i : 0), y + (h ? 0 : i)), b)); lagda.push({ ...o, x, y, h }); };
+    const lagg = (o, x, y, h) => { [...o.s].forEach((b, i) => { const p = n(x + (h ? i : 0), y + (h ? 0 : i)); rut.set(p, b); upptagen.add(p + h); }); lagda.push({ ...o, x, y, h }); };
     let ko = ord.map(o => [o, o.s.length + Math.random() * 6]).sort((a, b) => b[1] - a[1]).map(z => z[0]);
     lagg(ko.shift(), 0, 0, true);
     for (let varv = 0; varv < 3 && ko.length; varv++) ko = ko.filter(o => {
@@ -179,4 +179,6 @@ OVNINGAR.memory = (ruta, ord, el) => {
   const visa = (k, pa) => { k.b.textContent = pa ? (k.t ? k.o.t : k.o.f) : ''; k.b.className = pa ? 'upp' + (k.t ? ' t' : '') : ''; if (pa) k.b.removeAttribute('aria-label'); else k.b.setAttribute('aria-label', 'Nedvänt kort'); };
   ruta.replaceChildren(rubrik, el('div', { className: 'mem' }, kort.map(k => k.b)));
 };
+
+Object.assign(HJALP, { blanda, rena, franVariant });
 }

@@ -77,3 +77,48 @@ dialog textarea{min-height:170px}
 .hamtval{display:flex;gap:12px;align-items:center;min-height:44px}
 .hamtval input{width:22px;height:22px;accent-color:var(--accent)}
 @media(max-width:560px){.falt2{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Utskrift. Alla mått i mm och pt, svart på vitt oavsett tema ---------- */
+#papper{position:absolute;left:-10000px;top:0;visibility:hidden;color:#000;font:300 11pt/1.4 var(--font-body)}
+@page{size:A4;margin:0}   /* marginalen ligger i bladet, så att webbläsaren inte skriver datum och adress */
+@media print{
+  body.har-blad{display:block;min-height:0;overflow:visible;background:#fff!important}
+  body.har-blad>*:not(#papper){display:none!important}
+  body.har-blad #papper{position:static;visibility:visible}
+}
+.blad{width:210mm;height:296.5mm;padding:12mm 14mm 9mm;display:flex;flex-direction:column;background:#fff;overflow:hidden;break-after:page}
+.blad:last-child{break-after:auto}
+.pt .blad p{margin:0;max-width:none}
+.blad header{display:flex;justify-content:space-between;align-items:center;gap:8mm;padding-bottom:3mm;margin-bottom:5mm;border-bottom:1.5pt solid #000}
+.blad header img{height:11mm}
+.pt .blad h1{font-size:19pt;margin:0;color:#000;overflow-wrap:anywhere}
+.pt .blad h2{font-size:12pt;margin:0 0 1.5mm;color:#000}
+.blad .namnrad{display:flex;gap:2mm;align-items:end;margin-bottom:6mm!important}
+.namnrad i{flex:1;border-bottom:.75pt solid #000}.namnrad i.kort{flex:0 0 32mm}
+.blad .yta{flex:1;min-height:0;overflow:hidden}
+.blad footer{padding-top:3mm;font-size:8pt;color:#444;text-align:center}
+.blad .prad{margin-bottom:1.6mm!important;line-height:1.35}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:0 10mm}
+.blad .pfraga{padding-bottom:6mm}
+.pfraga .val{display:flex;align-items:center;gap:2.5mm;margin-top:1.5mm!important}
+.box{flex:none;width:4mm;height:4mm;border:.9pt solid #000}.box.stor2{width:9mm;height:8mm}
+.linje{display:block;height:9mm;border-bottom:.75pt solid #000}
+.pfraga .mix{font-weight:500;font-size:13pt;margin-top:2mm!important}
+.pkors,.pgom{display:grid;width:max-content;margin:0 auto 6mm}
+.pkors div{height:var(--r);position:relative;display:grid;place-items:center;font-size:calc(var(--r)*.55);font-weight:500;line-height:1}
+.pkors .r{border:.8pt solid #000;margin:0 -.8pt -.8pt 0}
+.pkors small{position:absolute;left:.6mm;top:.5mm;font-size:max(5.5pt,calc(var(--r)*.24));font-weight:300}
+.pled{display:grid;grid-template-columns:1fr 1fr;gap:0 10mm}
+.pgom{border:1.2pt solid #000}
+.pgom span{height:var(--r);display:grid;place-items:center;font-size:calc(var(--r)*.58);line-height:1}
+.pgom .ja{font-weight:600}.pgom .nej{color:#aaa}
+.kryss{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm 6mm}
+.kryss span{display:flex;align-items:center;gap:2.5mm}.kryss span::before{content:"";flex:none;width:4mm;height:4mm;border:.9pt solid #000}
+.fraglista{display:grid;grid-template-columns:1fr 1fr;gap:0 10mm}.fraglista .pfraga{padding-bottom:3mm;font-size:10pt}.fraglista .linje{height:7mm}
+.matcha{display:grid;grid-template-columns:1fr 50mm;gap:8mm;padding-bottom:10mm}
+.matcha p{display:flex;gap:3mm;align-items:center;min-height:9mm;margin-bottom:3mm!important}
+.matcha .svarsida p{min-height:9mm;font-size:12pt}
+.pkort{height:40mm;padding:4mm;display:grid;place-items:center;align-content:center;text-align:center;font-size:10.5pt;line-height:1.35;border:.75pt solid #000;margin:0 -.75pt -.75pt 0;overflow-wrap:anywhere;hyphens:auto}
+.pkort.begrepp{font:700 14pt/1.2 var(--font-head)}
+.tre{width:calc(100% - 1.5pt);display:grid;grid-template-columns:repeat(3,1fr)}
+.vik{width:calc(100% - 1.5pt);display:grid;grid-template-columns:1fr 1fr}.vik .pkort{height:46mm}.vik .pkort.begrepp{border-right-style:dashed;font-size:17pt}.vik .pkort:last-child{border-left:0}

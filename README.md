@@ -10,6 +10,7 @@ Sidan finns på https://patricktegnefur.github.io/begreppad/
 | `js/minne.js` | Sparar egna listor, läser och skriver filer, hämtar listor från gamla korsordet |
 | `js/sidor.js` | Sidorna: alla listor, en lista, en övning |
 | `js/ovningar.js` | Övningarna |
+| `js/utskrift.js` | Arbetsblad, kort att klippa ut och facit på A4 |
 | `begreppad.css` | Utseende utöver PT Design 2.0 |
 
 Inget behöver byggas eller installeras. Utseendet kommer från PT Design 2.0 (`https://patricktegnefur.github.io/brand/`).
@@ -21,7 +22,7 @@ Inget behöver byggas eller installeras. Utseendet kommer från PT Design 2.0 (`
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=2`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=3`.
 Höj siffran på alla ställen när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Uppgifter stannar på datorn
@@ -35,7 +36,3 @@ Hela övningen ligger i länken efter `#`, och den delen skickas aldrig till nå
 Elevens framsteg sparas i elevens webbläsare, utan namn. Självskattningen i flashcards sparas per begrepp (`begreppad-skattning`) och följer med mellan länkar.
 Den som kan läsa koden i länken kan få fram svaren, så verktyget passar övning bättre än prov.
 Ändra inte formen på länken (`lank` och `lasLank` i `js/minne.js`) utan att gamla länkar fortfarande går att öppna.
-
-## På väg
-
-Utskrift på A4 med facit på egen sida.

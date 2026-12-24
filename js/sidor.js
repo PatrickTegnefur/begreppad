@@ -6,7 +6,7 @@
 {
 const $ = id => document.getElementById(id), app = $('app');
 const SEK = 'pt-knapp--sekundar', DIS = 'pt-knapp--diskret', MINST = 4;
-let filter = 0, bortvalda = new Set(), valdLista = null, baraOvning = false, elevByter = false, elevVal = null, tid;
+let filter = 0, bortvalda = new Set(), valdLista = null, baraOvning = false, elevByter = false, elevVal = null, facit = true, altBlad = {}, tid;
 
 const AKT = {
   korsord: ['Korsord', 'M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16'],
@@ -160,7 +160,7 @@ function tolkaInklistrat(text) {
 const flikar = (vald, vid) => el('div', { className: 'flikar', role: 'group', 'aria-label': 'Välj övning' }, Object.entries(AKT).map(([x, [n, d]]) => { const p = pill(ikon(d), x === vald, () => vid(x)); p.append(n); return p; }));
 function sidaOvning(l, k) {
   const scen = el('section', { className: 'pt-kort' }), ord = anvandbara(l); let variant;
-  const start = () => { variant = OVNINGAR[k](scen, ord, el, knapp); };
+  const start = () => { UTSKRIFT.rensa(); variant = OVNINGAR[k](scen, ord, el, knapp); };
   if (baraOvning) {
     app.replaceChildren(el('div', { className: 'topprad' }, el('div', {}, el('h2', {}, l.namn || AKT[k][0]), el('p', {}, AKT[k][0])), knapp('Tillbaka', () => { baraOvning = false; sidan(); }, SEK)), scen);
   } else {
@@ -168,6 +168,7 @@ function sidaOvning(l, k) {
       el('p', {}, el('a', { href: '#listor' }, '← Alla listor'), '  /  ', el('a', { href: '#lista/' + l.id }, l.namn || 'Listan')),
       flikar(k, x => ga(x, l)),
       el('div', { className: 'tva' }, scen, el('aside', { className: 'sida' }, elevkort(() => location.href.split('#')[0] + '#elev/' + Minne.lank(l, ord, k, elevByter, variant), k),
+        papperskort(k, () => UTSKRIFT.skriv(k, l.namn || 'Begrepp', ord, variant, { facit, alt: !!altBlad[k] })),
         el('div', { className: 'pt-kort' }, el('h3', {}, 'I klassrummet'),
         el('p', { className: 'liten' }, 'Visa på tavlan utan knapparna runt om, eller slumpa om övningen.'),
         knapp('Visa bara övningen', () => { baraOvning = true; sidan(); scrollTo(0, 0); }), knapp('Ny variant', start, SEK)))));
@@ -187,6 +188,16 @@ function elevkort(adress, k) {
     el('p', { className: 'liten' }, (k === 'korsord' || k === 'ordgomma' ? 'Alla får samma ' + (k === 'korsord' ? 'korsord' : 'ordgömma') + ' som du ser här. ' : '') + 'Framstegen sparas på elevens egen enhet.'),
     el('label', { className: 'hamtval' }, el('input', { type: 'checkbox', checked: elevByter, onchange: e => elevByter = e.target.checked }), el('span', { className: 'liten' }, 'Eleven får byta övning')),
     knapp('Kopiera elevlänk', kopiera), knapp('Prova som elev', () => window.open(adress(), '_blank'), SEK), falt);
+}
+
+/* Kortet för utskrift */
+function papperskort(k, skriv) {
+  const val = (text, pa, vid) => el('label', { className: 'hamtval' }, el('input', { type: 'checkbox', checked: pa, onchange: e => vid(e.target.checked) }), el('span', { className: 'liten' }, text));
+  return el('div', { className: 'pt-kort' }, el('h3', {}, 'På papper'),
+    el('p', { className: 'liten' }, k === 'flashcards' ? 'Kort att klippa ut och vika, på A4.' : k === 'memory' ? 'Kort att klippa ut, på A4.' : 'Arbetsblad på A4.'),
+    UTSKRIFT.harFacit(k) && val('Facit på egen sida', facit, v => facit = v),
+    UTSKRIFT.VAL[k] && val(UTSKRIFT.VAL[k], !!altBlad[k], v => altBlad[k] = v),
+    knapp('Skriv ut', skriv, SEK));
 }
 
 /* ---------- Elevens sida ---------- */
@@ -211,6 +222,7 @@ function sidaElev(kod) {
 /* ---------- Navigering ---------- */
 function ga(vy, l) { const h = '#' + vy + (l ? '/' + l.id : ''); if (location.hash !== h) history.pushState(null, '', h); sidan(); scrollTo(0, 0); }
 function sidan() {
+  UTSKRIFT.rensa();
   const [vy, id] = location.hash.slice(1).split('/');
   if (vy === 'elev') return sidaElev(id || '');
   const l = id && Minne.hitta(id);
