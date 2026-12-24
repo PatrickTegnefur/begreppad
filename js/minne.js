@@ -65,7 +65,42 @@ const Minne = (() => {
     return { nya: nya.length, fanns: listor.length - nya.length };
   }
 
+  /* ---------- Elevlänk ----------
+     Hela övningen ligger i adressen efter #, och den delen skickas aldrig till någon server.
+     { k: övning, b: 1 om eleven får byta övning, n: namn, o: [[id, begrepp, förklaring]], v: variant } */
+  const koda = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const avkoda = t => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+  const lank = (l, ord, k, byta, variant) => koda({ k, b: byta ? 1 : 0, n: l.namn, o: ord.map(o => [o.id, o.t, o.f]), v: variant });
+  function lasLank(kod) {
+    try {
+      const d = avkoda(kod), l = stada({ namn: d.n, ord: d.o.map(([id, t, f]) => ({ id, t, f })) });
+      return l.ord.length ? { k: text(d.k), byta: d.b === 1, namn: l.namn, ord: l.ord, variant: d.v } : null;
+    } catch (e) { return null; }
+  }
+
+  /* ---------- Elevens framsteg, bara på elevens enhet ----------
+     Övningarna sparas per länk. Självskattningen sparas per begrepp och gäller i alla länkar. */
+  const SKATTNING = 'begreppad-skattning';
+  const lasObjekt = k => { try { const d = JSON.parse(localStorage.getItem(k)); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } };
+  const sparaObjekt = (k, d) => { try { localStorage.setItem(k, JSON.stringify(d)); } catch (e) { /* privat läge: övningen går ändå att göra */ } };
+  function elevminne(kod) {
+    let h = 5381; for (const c of kod) h = ((h << 5) + h + c.charCodeAt(0)) | 0;
+    const nyckel = 'begreppad-elev-' + (h >>> 0).toString(36);
+    const del = namn => ({ las: () => lasObjekt(nyckel)[namn], spara: d => sparaObjekt(nyckel, { ...lasObjekt(nyckel), [namn]: d }) });
+    return {
+      ovning: k => k === 'flashcards' ? { las: () => lasObjekt(SKATTNING), spara: d => sparaObjekt(SKATTNING, { ...lasObjekt(SKATTNING), ...d }) } : del(k),
+      variant: k => del(k + '-variant'),
+      /* Glömmer en övning. Lämnar tillbaka en funktion som ångrar. */
+      borjaOm(k, ord) {
+        const n = k === 'flashcards' ? SKATTNING : nyckel, fore = lasObjekt(n), nu = { ...fore };
+        if (k === 'flashcards') ord.forEach(o => delete nu[o.id]); else delete nu[k];
+        sparaObjekt(n, nu); return () => sparaObjekt(n, fore);
+      }
+    };
+  }
+
   return {
+    lank, lasLank, elevminne,
     nyttId, spara, standard, standardlista, filtext, tolka, laggTill, gamla,
     get mina() { return mina; },
     lasOm() { mina = las(); },

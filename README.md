@@ -21,7 +21,7 @@ Inget behöver byggas eller installeras. Utseendet kommer från PT Design 2.0 (`
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=1`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=2`.
 Höj siffran på alla ställen när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Uppgifter stannar på datorn
@@ -29,7 +29,13 @@ Höj siffran på alla ställen när du har ändrat en `.js`- eller `.css`-fil.
 Egna listor sparas bara i webbläsaren (localStorage) eller i en fil som användaren själv sparar.
 Sidan har en spärr (Content-Security-Policy) som stoppar försök att skicka uppgifter. Lägg aldrig in elevuppgifter i repot.
 
+## Elevlänkar
+
+Hela övningen ligger i länken efter `#`, och den delen skickas aldrig till någon server. Korsord och ordgömma har sin layout i länken, så alla elever får samma.
+Elevens framsteg sparas i elevens webbläsare, utan namn. Självskattningen i flashcards sparas per begrepp (`begreppad-skattning`) och följer med mellan länkar.
+Den som kan läsa koden i länken kan få fram svaren, så verktyget passar övning bättre än prov.
+Ändra inte formen på länken (`lank` och `lasLank` i `js/minne.js`) utan att gamla länkar fortfarande går att öppna.
+
 ## På väg
 
-1. Elevlänkar, där framsteg och självskattning sparas på elevens egen enhet
-2. Utskrift på A4 med facit på egen sida
+Utskrift på A4 med facit på egen sida.
