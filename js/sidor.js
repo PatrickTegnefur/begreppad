@@ -193,10 +193,11 @@ function elevkort(adress, k) {
 /* Kortet för utskrift */
 function papperskort(k, skriv) {
   const val = (text, pa, vid) => el('label', { className: 'hamtval' }, el('input', { type: 'checkbox', checked: pa, onchange: e => vid(e.target.checked) }), el('span', { className: 'liten' }, text));
-  return el('div', { className: 'pt-kort' }, el('h3', {}, 'På papper'),
-    el('p', { className: 'liten' }, k === 'flashcards' ? 'Kort att klippa ut och vika, på A4.' : k === 'memory' ? 'Kort att klippa ut, på A4.' : 'Arbetsblad på A4.'),
+  const rad = el('p', { className: 'liten' }), text = () => rad.textContent = k === 'flashcards' ? (altBlad[k] ? 'Kort att klippa ut och vika på mitten, på A4.' : 'Begreppet på framsidan och förklaringen på baksidan. Välj dubbelsidigt och vänd längs långsidan när du skriver ut.') : k === 'memory' ? 'Kort att klippa ut, på A4.' : 'Arbetsblad på A4.';
+  text();
+  return el('div', { className: 'pt-kort' }, el('h3', {}, 'På papper'), rad,
     UTSKRIFT.harFacit(k) && val('Facit på egen sida', facit, v => facit = v),
-    UTSKRIFT.VAL[k] && val(UTSKRIFT.VAL[k], !!altBlad[k], v => altBlad[k] = v),
+    UTSKRIFT.VAL[k] && val(UTSKRIFT.VAL[k], !!altBlad[k], v => { altBlad[k] = v; text(); }),
     knapp('Skriv ut', skriv, SEK));
 }
 

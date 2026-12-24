@@ -129,3 +129,10 @@ dialog textarea{min-height:170px}
 .pkort.begrepp{font:700 14pt/1.2 var(--font-head)}
 .tre{width:calc(100% - 1.5pt);display:grid;grid-template-columns:repeat(3,1fr)}
 .vik{width:calc(100% - 1.5pt);display:grid;grid-template-columns:1fr 1fr}.vik .pkort{height:46mm}.vik .pkort.begrepp{border-right-style:dashed;font-size:17pt}.vik .pkort:last-child{border-left:0}
+/* Dubbelsidiga kort: rutnätet ligger på exakt samma plats på fram- och baksidan */
+.blad.dubbel{position:relative;padding:0}
+.pt .dubbel>p{position:absolute;top:9mm;left:14mm;font-size:8.5pt;color:#444}
+.tio{position:absolute;left:14mm;top:18mm;display:grid;grid-template-columns:repeat(2,91mm);grid-auto-rows:52mm}
+.tio .pkort{height:52mm;margin:0;padding:5mm 7mm;border:0;font-size:13pt;overflow:hidden}
+.tio .pkort.begrepp{font-size:19pt}
+.fram .pkort{outline:.75pt solid #000;outline-offset:-.375pt}

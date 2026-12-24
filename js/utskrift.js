@@ -84,6 +84,8 @@ const UTSKRIFT = (() => {
   }
 
   /* ---------- Kort att klippa ut ---------- */
+  /* Minskar texten tills den ryms på kortet */
+  const krymp = n => { let pt = parseFloat(getComputedStyle(n).fontSize) * .75; while (pt > 6 && (n.scrollHeight > n.clientHeight || n.scrollWidth > n.clientWidth)) n.style.fontSize = (pt -= .5) + 'pt'; };
   const kort = (o, t) => e('div', 'pkort' + (t ? ' begrepp' : ''), t ? o.t : o.f);
   function memory(namn, ord, variant, { facit }) {
     const alla = blanda(ord.flatMap(o => [kort(o, true), kort(o, false)])), rader = [];
@@ -91,13 +93,25 @@ const UTSKRIFT = (() => {
     fyll(namn, 'Memory. Klipp ut korten längs linjerna.', false, rader, '');
     if (facit) facitlista(namn, ord.map(o => o.t + ': ' + o.f));
   }
-  function flashcards(namn, ord) {
+  /* Dubbelsidigt: tio kort per blad. Baksidan har kolumnerna i omvänd ordning, så att förklaringen hamnar bakom sitt begrepp
+     när papperet vänds längs långsidan. Baksidan saknar linjer, så att det inte syns om skrivaren drar papperet lite snett. */
+  function flashcards(namn, ord, variant, { alt }) {
+    if (!alt) {
+      const sida = (klass, text, celler) => { const s = e('section', 'blad dubbel ' + klass, e('p', '', text), e('div', 'tio', celler)); papper().append(s); s.querySelectorAll('.pkort').forEach(krymp); };
+      for (let i = 0; i < ord.length; i += 10) {
+        const del = ord.slice(i, i + 10), bak = [];
+        for (let j = 0; j < del.length; j += 2) bak.push(del[j + 1] ? kort(del[j + 1], false) : e('div'), kort(del[j], false));
+        sida('fram', namn + '. Skriv ut dubbelsidigt och vänd längs långsidan.', del.map(o => kort(o, true)));
+        sida('bak', '', bak);
+      }
+      return;
+    }
     fyll(namn, 'Flashcards. Klipp längs de heldragna linjerna och vik på mitten.', false, ord.map(o => e('div', 'vik', kort(o, true), kort(o, false))), '');
   }
 
   const BLAD = { korsord, ordgomma, flashcards, quiz, bokstavsmix, memory };
   /* Det som går att välja för en viss övning */
-  const VAL = { ordgomma: 'Förklaringar i stället för ord', quiz: 'Matcha ihop i stället för flerval' };
+  const VAL = { ordgomma: 'Förklaringar i stället för ord', quiz: 'Matcha ihop i stället för flerval', flashcards: 'Vikbara kort, för enkelsidig utskrift' };
 
   function rensa() { papper().replaceChildren(); document.body.classList.remove('har-blad'); }
   function gor(k, namn, ord, variant, val) { rensa(); BLAD[k](namn, ord, variant, val); document.body.classList.add('har-blad'); }
