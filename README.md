@@ -22,7 +22,7 @@ Inget behöver byggas eller installeras. Utseendet kommer från PT Design 2.0 (`
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=3`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=4`.
 Höj siffran på alla ställen när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Uppgifter stannar på datorn

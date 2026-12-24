@@ -9,6 +9,27 @@ const OVNINGAR = {}, HJALP = {};   // HJALP: det som utskriften också behöver
 const blanda = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 /* Samma regel överallt: siffror och é följer med, mellanslag och bindestreck tas bort */
 const rena = t => t.toUpperCase().replace(/[^\p{L}\p{N}]/gu, '');
+/* Begrepp med flera ord, till exempel "rät vinkel" eller "x-axel". Rutorna skrivs i ett svep, men gränsen märks ut.
+   delar('rät vinkel') ger { langder: [3, 6], brott: { 3: 'ord' } }: ett nytt ord börjar vid bokstav nummer 3 (räknat från 0). */
+function delar(t) {
+  const langder = [], brott = {}; let n = 0, typ = 'ord';
+  t.split(/([\s/]+|\s*[-–]\s*)/).forEach((bit, i) => {
+    if (i % 2) { typ = /[-–]/.test(bit) ? 'streck' : 'ord'; return; }
+    const l = [...rena(bit)].length; if (!l) return;
+    if (n) brott[n] = typ;
+    langder.push(l); n += l;
+  });
+  return { langder, brott };
+}
+/* "(2 ord: 3 + 6)" efter förklaringen, tomt för ett vanligt ord */
+function antalOrd(t) {
+  const { langder, brott } = delar(t), ord = Object.values(brott).includes('ord');
+  return langder.length < 2 ? '' : ' (' + (ord ? langder.length + ' ord' : 'med bindestreck') + ': ' + langder.join('\u00a0+\u00a0') + ')';
+}
+/* Klasser för rutan där bokstav nummer i ligger, se .gr- i begreppad.css */
+const grans = (o, i) => { const b = delar(o.t).brott[i]; return b ? ' gr-' + b + (o.h ? '-v' : '-l') : ''; };
+const GRANSTEXT = 'En tjock linje visar var ett nytt ord börjar.';
+
 const bredd = ruta => ruta.clientWidth - 2 * parseFloat(getComputedStyle(ruta).paddingLeft);
 
 /* ---------- Korsord ---------- */
@@ -54,12 +75,12 @@ OVNINGAR.korsord = (ruta, ord, el, knapp, { variant, minne } = {}) => {
   let nu = null, sist = null;
   const fraga = el('div', { className: 'fraga' }, 'Tryck på en ruta för att se förklaringen här.'), nat = el('div', { className: 'krys' });
   const cell = (o, i) => celler[(o.x + (o.h ? i : 0)) + ',' + (o.y + (o.h ? 0 : i))];
-  const visa = (o, i) => { nu = o; Object.values(celler).forEach(c => c.div.classList.toggle('m', c.ord.some(x => x[0] === o))); fraga.textContent = o.nr + (o.h ? ' vågrätt: ' : ' lodrätt: ') + o.f; cell(o, i).inp.focus(); };
+  const visa = (o, i) => { nu = o; Object.values(celler).forEach(c => c.div.classList.toggle('m', c.ord.some(x => x[0] === o))); fraga.textContent = o.nr + (o.h ? ' vågrätt: ' : ' lodrätt: ') + o.f + antalOrd(o.t); cell(o, i).inp.focus(); };
   const c = Math.min(38, Math.floor((bredd(ruta) - 4) / k.w)); nat.style.setProperty('--c', c + 'px'); nat.style.gridTemplateColumns = 'repeat(' + k.w + ',' + c + 'px)';
   for (let y = 0; y < k.h; y++) for (let x = 0; x < k.w; x++) {
     const q = x + ',' + y, r = celler[q]; if (!r) { nat.append(el('div')); continue; }
     r.inp = el('input', { maxLength: 2, autocomplete: 'off', 'aria-label': 'Rad ' + (y + 1) + ', kolumn ' + (x + 1) });
-    r.div = el('div', { className: 'r' }, r.inp, nr[q] ? el('small', {}, nr[q]) : null);
+    r.div = el('div', { className: 'r' + r.ord.map(([o, i]) => grans(o, i)).join('') }, r.inp, nr[q] ? el('small', {}, nr[q]) : null);
     r.inp.onclick = () => { const byt = sist === r && r.ord.length > 1, v = byt ? r.ord.find(z => z[0] !== nu) : r.ord.find(z => z[0] === nu) || r.ord[0]; sist = r; visa(...v); };
     r.inp.oninput = () => { r.inp.value = r.inp.value.slice(-1).toUpperCase(); r.div.classList.remove('ok', 'fel'); const [o, i] = r.ord.find(z => z[0] === nu) || r.ord[0]; if (r.inp.value && i + 1 < o.s.length) { sist = cell(o, i + 1); visa(o, i + 1); } klart(); };
     r.inp.onkeydown = e => { const [o, i] = r.ord.find(z => z[0] === nu) || r.ord[0]; if (e.key === 'Backspace' && !r.inp.value && i) { e.preventDefault(); visa(o, i - 1); } const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key], g = d && celler[(x + d[0]) + ',' + (y + d[1])]; if (g) { e.preventDefault(); sist = g; visa(...(g.ord.find(z => z[0].h === !!d[0]) || g.ord[0])); } };
@@ -69,11 +90,12 @@ OVNINGAR.korsord = (ruta, ord, el, knapp, { variant, minne } = {}) => {
   const spara = () => { if (minne) minne.spara(Object.fromEntries(Object.entries(celler).filter(([, r]) => r.inp.value).map(([q, r]) => [q, r.inp.value]))); };
   const alla = Object.values(celler), svar = el('p', { className: 'pt-feedback', role: 'status' });
   const klart = () => { spara(); if (alla.every(r => r.inp.value === r.b)) { svar.className = 'pt-feedback ar-ratt'; svar.textContent = 'Klart! Hela korsordet är rätt.'; } };
-  const led = h => el('div', {}, el('h4', {}, h ? 'Vågrätt' : 'Lodrätt'), el('ol', {}, k.lagda.filter(o => o.h === h).map(o => el('li', { value: o.nr }, o.f))));
+  const led = h => el('div', {}, el('h4', {}, h ? 'Vågrätt' : 'Lodrätt'), el('ol', {}, k.lagda.filter(o => o.h === h).map(o => el('li', { value: o.nr }, o.f + antalOrd(o.t)))));
   ruta.replaceChildren(fraga, nat, el('div', { className: 'pt-knapprad' },
     knapp('Rätta', () => { let f = 0; alla.forEach(r => { r.div.classList.toggle('ok', r.inp.value === r.b); const fel = !!r.inp.value && r.inp.value !== r.b; r.div.classList.toggle('fel', fel); f += fel; }); svar.className = 'pt-feedback'; svar.textContent = f ? f + ' bokstäver behöver ändras.' : 'Inga fel än så länge.'; klart(); }),
     knapp('Ledtråd', () => { const r = sist && sist.inp.value !== sist.b ? sist : alla.find(z => z.inp.value !== z.b); if (r) { r.inp.value = r.b; r.div.classList.remove('fel'); r.div.classList.add('ok'); klart(); } }, 'pt-knapp--sekundar')), svar,
-    k.ute.length ? el('p', { className: 'liten' }, 'Fick inte plats: ' + k.ute.map(o => o.t).join(', ') + '. Prova en ny variant eller lägg till fler begrepp.') : '', el('div', { className: 'led' }, led(true), led(false)));
+    k.ute.length ? el('p', { className: 'liten' }, 'Fick inte plats: ' + k.ute.map(o => o.t).join(', ') + '. Prova en ny variant eller lägg till fler begrepp.') : '',
+    k.lagda.some(o => Object.values(delar(o.t).brott).includes('ord')) ? el('p', { className: 'liten' }, GRANSTEXT) : '', el('div', { className: 'led' }, led(true), led(false)));
   if (alla.every(r => r.inp.value)) klart();
   return nyVariant;
 };
@@ -166,7 +188,7 @@ OVNINGAR.bokstavsmix = (ruta, ord, el, knapp, val = {}) => {
     const kolla = () => { if (klar || !falt.value.trim()) return; if (rena(falt.value) === s) return slut(true, 'Rätt!'); svar.className = 'pt-feedback ar-fel'; svar.textContent = 'Inte riktigt, prova igen.'; };
     falt.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); kolla(); } };
     rad.append(knapp('Rätta', kolla), knapp('Ledtråd', () => { svar.className = 'pt-feedback'; svar.textContent = 'Ordet börjar på ' + s[0] + '.'; }, 'pt-knapp--sekundar'), knapp('Visa svaret', () => slut(false, 'Rätt svar är ' + o.t + '.'), 'pt-knapp--diskret'));
-    ruta.replaceChildren(el('p', { className: 'liten' }, 'Ord ' + (omg.i + 1) + ' av ' + omg.ko.length), el('p', { className: 'stor' }, o.f), el('div', { className: 'brickor' }, [...mix].map(b => el('span', {}, b))), falt, svar, rad);
+    ruta.replaceChildren(el('p', { className: 'liten' }, 'Ord ' + (omg.i + 1) + ' av ' + omg.ko.length), el('p', { className: 'stor' }, o.f), el('div', { className: 'brickor' }, [...mix].map(b => el('span', {}, b))), antalOrd(o.t) ? el('p', { className: 'liten' }, antalOrd(o.t).slice(2, -1) + ' bokstäver') : '', falt, svar, rad);
   };
   rita();
 };
@@ -180,5 +202,5 @@ OVNINGAR.memory = (ruta, ord, el) => {
   ruta.replaceChildren(rubrik, el('div', { className: 'mem' }, kort.map(k => k.b)));
 };
 
-Object.assign(HJALP, { blanda, rena, franVariant });
+Object.assign(HJALP, { blanda, rena, franVariant, delar, antalOrd, grans, GRANSTEXT });
 }

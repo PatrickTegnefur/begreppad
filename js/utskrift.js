@@ -2,7 +2,7 @@
    UTSKRIFT.skriv(övning, namn, ord, variant, { facit, alt }) lägger bladen i #papper och öppnar utskriften.
    Varje blad är exakt en sida. Innehållet mäts, så att inget hamnar mitt i ett sidbyte. */
 const UTSKRIFT = (() => {
-  const { blanda, rena, franVariant } = HJALP, MM = 96 / 25.4, BREDD = 182;   // 210 mm minus marginaler
+  const { blanda, rena, franVariant, delar, antalOrd, grans, GRANSTEXT } = HJALP, MM = 96 / 25.4, BREDD = 182;   // 210 mm minus marginaler
   const papper = () => document.getElementById('papper');
   const e = (tagg, klass, ...barn) => { const x = document.createElement(tagg); if (klass) x.className = klass; x.append(...barn.flat().filter(b => b != null)); return x; };
 
@@ -32,16 +32,17 @@ const UTSKRIFT = (() => {
 
   /* ---------- Korsord ---------- */
   function korsord(namn, ord, variant, { facit }) {
-    const k = franVariant(variant, ord), nr = {}, bokstav = {}; if (!k) return;
-    k.lagda.sort((a, b) => a.y - b.y || a.x - b.x).forEach(o => { const p = o.x + ',' + o.y; o.nr = nr[p] = nr[p] || Object.keys(nr).length + 1; [...o.s].forEach((b, i) => bokstav[(o.x + (o.h ? i : 0)) + ',' + (o.y + (o.h ? 0 : i))] = b); });
-    const rita = (c, svar) => { const celler = []; for (let y = 0; y < k.h; y++) for (let x = 0; x < k.w; x++) { const q = x + ',' + y; celler.push(bokstav[q] ? e('div', 'r', nr[q] ? e('small', '', nr[q]) : null, svar ? bokstav[q] : null) : e('div')); } return rutnat('pkors', k.w, c, celler); };
-    const led = () => e('div', 'pled', [true, false].map(h => e('div', '', e('h2', '', h ? 'Vågrätt' : 'Lodrätt'), k.lagda.filter(o => o.h === h).map(o => e('p', 'prad', e('b', '', o.nr + '. '), o.f)))));
-    const yta = blad(namn, 'Korsord', true), l = led(); yta.append(l);
+    const k = franVariant(variant, ord), nr = {}, bokstav = {}, gr = {}; if (!k) return;
+    k.lagda.sort((a, b) => a.y - b.y || a.x - b.x).forEach(o => { const p = o.x + ',' + o.y; o.nr = nr[p] = nr[p] || Object.keys(nr).length + 1; [...o.s].forEach((b, i) => { const q = (o.x + (o.h ? i : 0)) + ',' + (o.y + (o.h ? 0 : i)); bokstav[q] = b; gr[q] = (gr[q] || '') + grans(o, i); }); });
+    const info = 'Korsord' + (k.lagda.some(o => Object.values(delar(o.t).brott).includes('ord')) ? '. ' + GRANSTEXT : '');
+    const rita = (c, svar) => { const celler = []; for (let y = 0; y < k.h; y++) for (let x = 0; x < k.w; x++) { const q = x + ',' + y; celler.push(bokstav[q] ? e('div', 'r' + gr[q], nr[q] ? e('small', '', nr[q]) : null, svar ? bokstav[q] : null) : e('div')); } return rutnat('pkors', k.w, c, celler); };
+    const led = () => e('div', 'pled', [true, false].map(h => e('div', '', e('h2', '', h ? 'Vågrätt' : 'Lodrätt'), k.lagda.filter(o => o.h === h).map(o => e('p', 'prad', e('b', '', o.nr + '. '), o.f + antalOrd(o.t))))));
+    const yta = blad(namn, info, true), l = led(); yta.append(l);
     const plats = (yta.clientHeight - l.offsetHeight) / MM - 8, delat = Math.min(11, BREDD / k.w, plats / k.h);
     if (delat >= 7) yta.prepend(rita(delat));
     else {   // förklaringarna får ett eget blad, så att rutorna går att skriva i
       l.remove(); yta.append(rita(Math.min(13, (BREDD - 1) / k.w, (yta.clientHeight / MM - 8) / k.h)));
-      fyll(namn, 'Förklaringar', false, [true, false].flatMap(h => [e('h2', '', h ? 'Vågrätt' : 'Lodrätt'), ...k.lagda.filter(o => o.h === h).map(o => e('p', 'prad', e('b', '', o.nr + '. '), o.f))]), '');
+      fyll(namn, 'Förklaringar', false, [true, false].flatMap(h => [e('h2', '', h ? 'Vågrätt' : 'Lodrätt'), ...k.lagda.filter(o => o.h === h).map(o => e('p', 'prad', e('b', '', o.nr + '. '), o.f + antalOrd(o.t)))]), '');
     }
     if (facit) { const f = blad('Facit: ' + namn, 'Korsord', false); f.append(rita(Math.min(9, (BREDD - 1) / k.w, (f.clientHeight / MM - 8) / k.h), true)); }
   }
@@ -78,7 +79,7 @@ const UTSKRIFT = (() => {
   /* ---------- Bokstavsmix ---------- */
   function bokstavsmix(namn, ord, variant, { facit }) {
     const ko = blanda(ord);
-    fyll(namn, 'Ordna bokstäverna och skriv ordet.', true, parvis(ko.map((o, i) => { const s = rena(o.t); let m = s; for (let n = 0; n < 20 && m === s; n++) m = blanda([...s]).join(''); return e('div', 'pfraga', e('p', '', e('b', '', i + 1 + '. '), o.f), e('p', 'mix', [...m].join(' ')), e('i', 'linje')); })), '');
+    fyll(namn, 'Ordna bokstäverna och skriv ordet.', true, parvis(ko.map((o, i) => { const s = rena(o.t); let m = s; for (let n = 0; n < 20 && m === s; n++) m = blanda([...s]).join(''); return e('div', 'pfraga', e('p', '', e('b', '', i + 1 + '. '), o.f + antalOrd(o.t)), e('p', 'mix', [...m].join(' ')), e('i', 'linje')); })), '');
     if (facit) facitlista(namn, ko.map(o => o.t));
   }
 
