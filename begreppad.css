@@ -33,7 +33,7 @@ button.listkort:hover{border-color:var(--accent)}
 .krys{display:grid;margin:0 auto;width:max-content;max-width:100%}
 .krys div{position:relative;width:var(--c);height:var(--c)}
 .krys .r{border:1px solid var(--text);margin:0 -1px -1px 0;background:var(--surface);width:calc(var(--c) + 1px);height:calc(var(--c) + 1px)}
-.krys input{width:100%;height:100%;border:0;padding:0;background:none;text-align:center;font:500 calc(var(--c)*.52) var(--font-body);color:var(--text);text-transform:uppercase;caret-color:transparent;border-radius:0}
+.krys input{width:100%;height:100%;border:0;padding:0;background:none;text-align:center;font:500 max(16px,calc(var(--c)*.52)) var(--font-body);color:var(--text);text-transform:uppercase;caret-color:transparent;border-radius:0}
 .krys input:focus{outline:3px solid var(--mark);outline-offset:-3px;border-radius:0}
 .krys small{position:absolute;left:2px;top:1px;font-size:max(8px,calc(var(--c)*.27));line-height:1;pointer-events:none}
 .krys .m{background:var(--ak8-soft)}.krys .ok{background:var(--correct-soft)}.krys .fel{background:var(--wrong-soft)}

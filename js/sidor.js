@@ -1,11 +1,12 @@
 /* Sidorna och navigeringen. Adressen styr vad som visas:
    #listor   alla listor
    #lista/ID   en lista
-   #korsord/ID (eller ordgomma, flashcards, quiz, bokstavsmix, memory)   en övning */
+   #korsord/ID (eller ordgomma, flashcards, quiz, bokstavsmix, memory)   en övning
+   #elev/KOD   det eleven ser, allt ligger i koden */
 {
 const $ = id => document.getElementById(id), app = $('app');
 const SEK = 'pt-knapp--sekundar', DIS = 'pt-knapp--diskret', MINST = 4;
-let filter = 0, bortvalda = new Set(), valdLista = null, baraOvning = false, tid;
+let filter = 0, bortvalda = new Set(), valdLista = null, baraOvning = false, elevByter = false, elevVal = null, tid;
 
 const AKT = {
   korsord: ['Korsord', 'M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16'],
@@ -156,31 +157,76 @@ function tolkaInklistrat(text) {
 }
 
 /* ---------- En övning: samma upplägg för alla ---------- */
+const flikar = (vald, vid) => el('div', { className: 'flikar', role: 'group', 'aria-label': 'Välj övning' }, Object.entries(AKT).map(([x, [n, d]]) => { const p = pill(ikon(d), x === vald, () => vid(x)); p.append(n); return p; }));
 function sidaOvning(l, k) {
-  const scen = el('section', { className: 'pt-kort' }), start = () => OVNINGAR[k](scen, anvandbara(l), el, knapp);
+  const scen = el('section', { className: 'pt-kort' }), ord = anvandbara(l); let variant;
+  const start = () => { variant = OVNINGAR[k](scen, ord, el, knapp); };
   if (baraOvning) {
     app.replaceChildren(el('div', { className: 'topprad' }, el('div', {}, el('h2', {}, l.namn || AKT[k][0]), el('p', {}, AKT[k][0])), knapp('Tillbaka', () => { baraOvning = false; sidan(); }, SEK)), scen);
   } else {
     app.replaceChildren(
       el('p', {}, el('a', { href: '#listor' }, '← Alla listor'), '  /  ', el('a', { href: '#lista/' + l.id }, l.namn || 'Listan')),
-      el('div', { className: 'flikar', role: 'group', 'aria-label': 'Välj övning' }, Object.entries(AKT).map(([x, [n, d]]) => { const p = pill(ikon(d), x === k, () => ga(x, l)); p.append(n); return p; })),
-      el('div', { className: 'tva' }, scen, el('aside', { className: 'sida' }, el('div', { className: 'pt-kort' },
+      flikar(k, x => ga(x, l)),
+      el('div', { className: 'tva' }, scen, el('aside', { className: 'sida' }, elevkort(() => location.href.split('#')[0] + '#elev/' + Minne.lank(l, ord, k, elevByter, variant), k),
+        el('div', { className: 'pt-kort' }, el('h3', {}, 'I klassrummet'),
         el('p', { className: 'liten' }, 'Visa på tavlan utan knapparna runt om, eller slumpa om övningen.'),
         knapp('Visa bara övningen', () => { baraOvning = true; sidan(); scrollTo(0, 0); }), knapp('Ny variant', start, SEK)))));
   }
   start();
 }
 
+/* Kortet där läraren hämtar elevlänken. adress() räknas ut först vid klicket, så att rätt variant följer med. */
+function elevkort(adress, k) {
+  const falt = el('input', { className: 'falt', readOnly: true, hidden: true, 'aria-label': 'Elevlänk' });
+  const kopiera = async () => {
+    const a = adress(); falt.value = a;
+    try { await navigator.clipboard.writeText(a); sag('Elevlänken är kopierad.' + (a.length > 6000 ? ' Den är lång, så välj gärna färre begrepp om den inte fungerar.' : '')); }
+    catch (e) { falt.hidden = false; falt.select(); sag('Kopiera länken i rutan.'); }
+  };
+  return el('div', { className: 'pt-kort' }, el('h3', {}, 'Till eleverna'),
+    el('p', { className: 'liten' }, (k === 'korsord' || k === 'ordgomma' ? 'Alla får samma ' + (k === 'korsord' ? 'korsord' : 'ordgömma') + ' som du ser här. ' : '') + 'Framstegen sparas på elevens egen enhet.'),
+    el('label', { className: 'hamtval' }, el('input', { type: 'checkbox', checked: elevByter, onchange: e => elevByter = e.target.checked }), el('span', { className: 'liten' }, 'Eleven får byta övning')),
+    knapp('Kopiera elevlänk', kopiera), knapp('Prova som elev', () => window.open(adress(), '_blank'), SEK), falt);
+}
+
+/* ---------- Elevens sida ---------- */
+function sidaElev(kod) {
+  const d = Minne.lasLank(kod);
+  document.querySelector('.pt-banner__logo').removeAttribute('href');
+  if (!d || !AKT[d.k]) return app.replaceChildren(el('div', { className: 'pt-kort' }, el('h2', {}, 'Länken är inte hel'), el('p', {}, 'En del av adressen verkar saknas. Be din lärare skicka länken igen.')));
+  const minne = Minne.elevminne(kod), k = d.byta && AKT[elevVal] ? elevVal : d.k, scen = el('section', { className: 'pt-kort' });
+  document.title = d.namn || AKT[k][0];
+  const start = () => {
+    const sparad = minne.variant(k), variant = (k === d.k && d.variant) || sparad.las();
+    const ny = OVNINGAR[k](scen, d.ord, el, knapp, { variant, minne: minne.ovning(k) });
+    if (ny && !variant) sparad.spara(ny);
+  };
+  app.replaceChildren(
+    el('div', { className: 'topprad' }, el('div', {}, el('h2', {}, d.namn || AKT[k][0]), el('p', {}, AKT[k][0])),
+      k !== 'memory' && knapp('Börja om', () => { const angra = minne.borjaOm(k, d.ord); start(); sag(k === 'flashcards' ? 'Självskattningen är rensad.' : 'Du börjar om från början.', () => { angra(); start(); }); }, DIS)),
+    d.byta ? flikar(k, x => { elevVal = x; sidan(); }) : '', scen);
+  start();
+}
+
 /* ---------- Navigering ---------- */
 function ga(vy, l) { const h = '#' + vy + (l ? '/' + l.id : ''); if (location.hash !== h) history.pushState(null, '', h); sidan(); scrollTo(0, 0); }
 function sidan() {
-  const [vy, id] = location.hash.slice(1).split('/'), l = id && Minne.hitta(id);
+  const [vy, id] = location.hash.slice(1).split('/');
+  if (vy === 'elev') return sidaElev(id || '');
+  const l = id && Minne.hitta(id);
   if (id !== valdLista) { valdLista = id; bortvalda = new Set(); }
   if (!l || !AKT[vy]) baraOvning = false;
   if (l && AKT[vy] && anvandbara(l).length >= MINST) sidaOvning(l, vy); else if (l) sidaLista(l); else sidaListor();
 }
 addEventListener('popstate', sidan);
 /* Ändras listorna i en annan flik läses de om, så att flikarna inte skriver över varandra */
-addEventListener('storage', e => { if (Minne.arMinNyckel(e.key)) { Minne.lasOm(); sidan(); } });
+addEventListener('storage', e => { if (Minne.arMinNyckel(e.key) && !location.hash.startsWith('#elev')) { Minne.lasOm(); sidan(); } });
+/* Vrider eleven på telefonen ritas korsord och ordgömma om i ny storlek. Framstegen är sparade. */
+let bredd = innerWidth;
+addEventListener('resize', () => {
+  if (innerWidth === bredd) return;
+  bredd = innerWidth;
+  if (location.hash.startsWith('#elev/') && app.querySelector('.krys, .gom')) sidan();
+});
 sidan();
 }
