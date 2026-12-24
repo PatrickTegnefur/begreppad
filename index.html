@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="sv" data-profil="ad" data-stil="platt">
+<head>
+  <meta charset="UTF-8">
+  <!-- Spärr: webbläsaren stoppar alla försök att skicka uppgifter från sidan. Ta aldrig bort den. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; style-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; img-src 'self' data: https://patricktegnefur.github.io; font-src 'self' https://patricktegnefur.github.io; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <!-- Läser tema och textstorlek innan sidan ritas, så att den inte blinkar. -->
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('pt-tema')||'light';d.dataset.storlek=s.getItem('pt-storlek')||'normal'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>begreppAD</title>
+  <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
+  <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
+  <link rel="stylesheet" href="begreppad.css?v=1">
+  <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
+</head>
+<body class="pt">
+  <header class="pt-banner">
+    <a class="pt-banner__logo" href="#listor">
+      <img class="bara-ljust" src="https://patricktegnefur.github.io/brand/logos/ad-logo-svart-solid.png" alt="Alfred Dalinskolan">
+      <img class="bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
+    </a>
+    <span class="pt-banner__avdelare" aria-hidden="true"></span>
+    <h1 class="pt-banner__titel">begreppAD</h1>
+    <div class="pt-banner__knappar">
+      <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+      <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+    </div>
+  </header>
+
+  <!-- Innehållet ritas av js/sidor.js -->
+  <main class="pt-main" id="app"></main>
+
+  <footer class="pt-sidfot">
+    <img src="https://patricktegnefur.github.io/brand/logos/pt-logo-bla.png" alt=""> Skapad av Patrick Tegnefur
+  </footer>
+
+  <div id="ruta" role="status" hidden></div>
+  <input type="file" id="fil" accept=".json,application/json" hidden>
+
+  <dialog id="klistra" aria-labelledby="klistra-rubrik">
+    <h3 id="klistra-rubrik">Klistra in begrepp</h3>
+    <p class="liten">Ett begrepp per rad. Kopiera två kolumner från Excel, eller skriv begrepp; förklaring.</p>
+    <textarea class="falt" id="klistratext" aria-label="Begrepp och förklaringar" placeholder="Densitet; Hur mycket något väger per volym"></textarea>
+    <div class="pt-knapprad">
+      <button class="pt-knapp" id="klistraok" type="button">Lägg till</button>
+      <button class="pt-knapp pt-knapp--diskret" type="button" data-stang>Avbryt</button>
+    </div>
+  </dialog>
+
+  <dialog id="hamta" aria-labelledby="hamta-rubrik">
+    <h3 id="hamta-rubrik">Hämta från gamla korsordet</h3>
+    <p class="liten">Välj vilka listor du vill kopiera hit. De gamla listorna ändras inte.</p>
+    <div id="hamtlista"></div>
+    <div class="pt-knapprad">
+      <button class="pt-knapp" id="hamtaok" type="button">Hämta valda</button>
+      <button class="pt-knapp pt-knapp--diskret" type="button" data-stang>Avbryt</button>
+    </div>
+  </dialog>
+
+  <script src="js/minne.js?v=1"></script>
+  <script src="listor/standard.js?v=1"></script>
+  <script src="js/ovningar.js?v=1"></script>
+  <script src="js/sidor.js?v=1"></script>
+</body>
+</html>

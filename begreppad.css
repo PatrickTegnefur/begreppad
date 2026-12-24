@@ -1,0 +1,79 @@
+/* begreppAD: det som behövs utöver PT Design 2.0 (pt.css) */
+[hidden]{display:none!important}
+.falt{width:100%;min-width:0;min-height:44px;padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:300 1rem/1.4 var(--font-body)}
+textarea.falt{resize:vertical;field-sizing:content}
+.topprad{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:24px}
+.topprad h2{font-size:1.7rem;margin:0}
+.topprad p{margin:4px 0 0;color:var(--muted)}
+.grupp{margin:32px 0 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.grupp h3{margin:0;font-size:1.2rem}
+button.listkort{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:132px;padding:20px}
+button.listkort:hover{border-color:var(--accent)}
+.listkort b{font:700 1.1rem var(--font-head)}
+.listkort span.ord{color:var(--muted);font-size:.9rem;line-height:1.45}
+.listkort .pt-rad{margin-top:auto}
+.tva{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,330px);align-items:start}
+.tva>*{min-width:0}
+.rad{display:grid;grid-template-columns:28px minmax(0,190px) minmax(0,1fr) 44px;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--border)}
+.rad.las{grid-template-columns:28px minmax(0,190px) minmax(0,1fr)}
+.rad input[type=checkbox]{width:22px;height:22px;margin:11px 0 0;accent-color:var(--accent)}
+.rad.las input[type=checkbox]{margin-top:2px}
+.rad .bort{min-width:44px;min-height:44px;border:0;background:none;color:var(--muted);font-size:1.3rem;cursor:pointer}
+.aktiv{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.aktiv button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:10px 6px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:500 .95rem var(--font-body);cursor:pointer}
+.aktiv button:hover{border-color:var(--accent)}
+.aktiv svg,.flikar svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.flikar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.flikar svg{width:20px;height:20px}
+.sida>*+*{margin-top:16px}
+.sida .pt-kort{padding:20px}
+.sida .pt-knapp{width:100%}
+.sida .pt-knapp+.pt-knapp{margin-top:8px}
+.liten{font-size:.88rem;color:var(--muted);line-height:1.5}
+.krys{display:grid;margin:0 auto;width:max-content;max-width:100%}
+.krys div{position:relative;width:var(--c);height:var(--c)}
+.krys .r{border:1px solid var(--text);margin:0 -1px -1px 0;background:var(--surface);width:calc(var(--c) + 1px);height:calc(var(--c) + 1px)}
+.krys input{width:100%;height:100%;border:0;padding:0;background:none;text-align:center;font:500 calc(var(--c)*.52) var(--font-body);color:var(--text);text-transform:uppercase;caret-color:transparent;border-radius:0}
+.krys input:focus{outline:3px solid var(--mark);outline-offset:-3px;border-radius:0}
+.krys small{position:absolute;left:2px;top:1px;font-size:max(8px,calc(var(--c)*.27));line-height:1;pointer-events:none}
+.krys .m{background:var(--ak8-soft)}.krys .ok{background:var(--correct-soft)}.krys .fel{background:var(--wrong-soft)}
+.fraga{position:sticky;top:64px;z-index:2;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;min-height:48px}
+.led{display:grid;gap:16px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-top:20px}
+.led ol{margin:0;padding-left:1.9em}.led li{margin-bottom:6px;font-size:.95rem;line-height:1.45}
+.gom{display:grid;width:max-content;max-width:100%;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.gom span{width:var(--c);height:var(--c);display:grid;place-items:center;font:500 calc(var(--c)*.55) var(--font-body);border-radius:6px}
+.gom .v{background:var(--gul);color:#100e28}.gom .h{background:var(--teal);color:#100e28}
+.ordlista{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.ordlista .klar{text-decoration:line-through;background:var(--correct-soft);color:var(--correct)}
+.stor{font:500 1.25rem/1.5 var(--font-body);margin:12px 0 20px}
+.svar{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.svar button{min-height:56px;padding:10px 16px;text-align:left;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:300 1.05rem var(--font-body);cursor:pointer}
+.svar .ok{background:var(--correct-soft);border-color:var(--correct-line)}.svar .fel{background:var(--wrong-soft);border-color:var(--wrong-line)}
+.brickor{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.brickor span{width:40px;height:44px;display:grid;place-items:center;border:1.5px solid var(--text);border-radius:6px;font-weight:500;font-size:1.15rem}
+.mem{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr))}
+.mem button{min-height:112px;padding:8px;border:1.5px solid var(--kant);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font:300 .88rem/1.35 var(--font-body);cursor:pointer;overflow-wrap:anywhere}
+.mem button:not(.upp){background:var(--surface) url(bilder/ad-fagel.png) center/64px no-repeat}
+.mem .upp{background:var(--surface);border-color:var(--text)}.mem .ok{background:var(--correct-soft);border-color:var(--correct-line)}.mem .t{font-weight:500;font-size:1rem}
+.kortet{width:100%;min-height:230px;padding:28px;border:2px solid var(--text);border-radius:var(--radius-md);background:var(--surface);color:var(--text);font:300 1.25rem/1.5 var(--font-body);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.kortet.begrepp b{font:700 1.7rem var(--font-head);overflow-wrap:anywhere}
+.kortet small{color:var(--muted);font-size:.85rem}
+.skatta{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+.skatta button{min-height:56px;border-radius:var(--radius-sm);border:1.5px solid;font:500 1rem var(--font-body);cursor:pointer;padding:6px}
+.s0{background:var(--wrong-soft);border-color:var(--wrong-line)!important;color:var(--wrong)}
+.s1{background:var(--ak8-soft);border-color:var(--gul)!important;color:var(--ak8-ink)}
+.s2{background:var(--correct-soft);border-color:var(--correct-line)!important;color:var(--correct)}
+.lage{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.lage span{padding:3px 12px;border-radius:99px;border:1.5px solid;font-size:.88rem;font-weight:500}
+#ruta{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;width:max-content;max-width:calc(100% - 32px);padding:12px 20px;border-radius:var(--radius-sm);background:var(--accent);color:var(--on-accent);box-shadow:var(--shadow-md)}
+dialog{border:1.5px solid var(--kant);border-radius:var(--radius-md);background:var(--surface);color:var(--text);padding:24px;width:min(560px,calc(100% - 32px))}
+dialog::backdrop{background:rgba(16,14,40,.45)}
+dialog textarea{min-height:170px}
+@media(max-width:860px){.tva{grid-template-columns:minmax(0,1fr)}.aktiv{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.rad{grid-template-columns:28px minmax(0,1fr) 44px}.rad .fo{grid-column:2;grid-row:2}.rad.las{grid-template-columns:28px minmax(0,1fr)}.pt-main{padding-top:20px}.pt-kort{padding:16px}.aktiv button{font-size:.82rem}.pt-banner__avdelare{display:none}.pt-banner{padding:8px 14px;gap:10px;flex-wrap:nowrap}.pt-banner__logo img{height:30px}.pt .pt-banner__titel{font-size:.98rem}}
+#ruta{display:flex;align-items:center;gap:14px}
+#ruta button{min-height:36px;padding:4px 14px;border:1.5px solid currentColor;border-radius:var(--radius-sm);background:none;color:inherit;font:500 .95rem var(--font-body);cursor:pointer}
+.tomt{border:1.5px dashed var(--kant);border-radius:var(--radius-md);padding:20px;color:var(--muted);max-width:none}
+.falt2{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,200px)}
+.hamtval{display:flex;gap:12px;align-items:center;min-height:44px}
+.hamtval input{width:22px;height:22px;accent-color:var(--accent)}
+@media(max-width:560px){.falt2{grid-template-columns:minmax(0,1fr)}}
