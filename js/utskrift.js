@@ -12,7 +12,7 @@ const UTSKRIFT = (() => {
     papper().append(e('section', 'blad',
       namnrad ? e('p', 'namnrad', e('span', '', 'Namn:'), e('i'), e('span', '', 'Klass:'), e('i', 'kort')) : null,
       e('header', '', e('div', '', e('h1', '', titel), info ? e('p', '', info) : null), fagel), yta,
-      e('footer', '', 'begreppAD, skapad av Patrick Tegnefur')));
+      e('footer', '', 'begreppAD © Patrick Tegnefur')));
     return yta;
   }
   const full = yta => yta.scrollHeight > yta.clientHeight + 1;
