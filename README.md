@@ -22,7 +22,7 @@ Inget behöver byggas eller installeras. Utseendet kommer från PT Design 2.0 (`
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=4`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=5`.
 Höj siffran på alla ställen när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Uppgifter stannar på datorn
@@ -36,3 +36,7 @@ Hela övningen ligger i länken efter `#`, och den delen skickas aldrig till nå
 Elevens framsteg sparas i elevens webbläsare, utan namn. Självskattningen i flashcards sparas per begrepp (`begreppad-skattning`) och följer med mellan länkar.
 Den som kan läsa koden i länken kan få fram svaren, så verktyget passar övning bättre än prov.
 Ändra inte formen på länken (`lank` och `lasLank` i `js/minne.js`) utan att gamla länkar fortfarande går att öppna.
+
+## Villkor
+
+© Patrick Tegnefur. Använd gärna verktygen i din undervisning och låt dig inspireras, men kopiera eller publicera inte koden och innehållet vidare utan samtycke. Hela texten finns i [LICENSE.md](LICENSE.md).
