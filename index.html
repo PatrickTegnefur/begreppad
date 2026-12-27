@@ -11,7 +11,8 @@
   <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
   <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
   <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
-  <link rel="stylesheet" href="begreppad.css?v=5">
+  <link rel="stylesheet" href="kort.css?v=6">
+  <link rel="stylesheet" href="begreppad.css?v=6">
   <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
 </head>
 <body class="pt">
@@ -42,13 +43,27 @@
   <div id="ruta" role="status" hidden></div>
   <input type="file" id="fil" accept=".json,application/json" hidden>
 
+  <!-- Två steg: klistra in, sedan rätta i en förhandsvisning. Raderna ritas av js/sidor.js -->
   <dialog id="klistra" aria-labelledby="klistra-rubrik">
-    <h3 id="klistra-rubrik">Klistra in begrepp</h3>
-    <p class="liten">Ett begrepp per rad. Kopiera två kolumner från Excel, eller skriv begrepp; förklaring.</p>
-    <textarea class="falt" id="klistratext" aria-label="Begrepp och förklaringar" placeholder="Densitet; Hur mycket något väger per volym"></textarea>
-    <div class="pt-knapprad">
-      <button class="pt-knapp" id="klistraok" type="button">Lägg till</button>
-      <button class="pt-knapp pt-knapp--diskret" type="button" data-stang>Avbryt</button>
+    <h3 id="klistra-rubrik">Klistra in</h3>
+    <div id="klistra-in">
+      <p class="liten">Kopiera frågor eller begrepp från Word, en pdf, Excel eller OneNote. Med eller utan svar går lika bra. Du får se och rätta korten innan de läggs till.</p>
+      <textarea class="falt" id="klistratext" aria-label="Text att klistra in" placeholder="1. Vad bildas i fotosyntesen?&#10;Glukos och syre&#10;2. Vad är densitet?&#10;Massa per volym"></textarea>
+      <div class="pt-knapprad">
+        <button class="pt-knapp" id="klistravidare" type="button">Visa korten</button>
+        <button class="pt-knapp pt-knapp--diskret" type="button" data-stang>Avbryt</button>
+      </div>
+    </div>
+    <div id="klistra-visa" hidden>
+      <p class="liten" id="klistrainfo" role="status"></p>
+      <div id="klistrarader"></div>
+      <div id="klistrasvar" class="klistrasvar"></div>
+      <div class="pt-knapprad">
+        <button class="pt-knapp" id="klistraok" type="button">Lägg till</button>
+        <button class="pt-knapp pt-knapp--sekundar" id="klistraangra" type="button">Ångra</button>
+        <button class="pt-knapp pt-knapp--diskret" id="klistratillbaka" type="button">Tillbaka</button>
+        <button class="pt-knapp pt-knapp--diskret" type="button" data-stang>Avbryt</button>
+      </div>
     </div>
   </dialog>
 
@@ -62,10 +77,12 @@
     </div>
   </dialog>
 
-  <script src="js/minne.js?v=5"></script>
-  <script src="listor/standard.js?v=5"></script>
-  <script src="js/ovningar.js?v=5"></script>
-  <script src="js/utskrift.js?v=5"></script>
-  <script src="js/sidor.js?v=5"></script>
+  <script src="js/kort.js?v=6"></script>
+  <script src="js/minne.js?v=6"></script>
+  <script src="listor/standard.js?v=6"></script>
+  <script src="js/ovningar.js?v=6"></script>
+  <script src="js/utskrift.js?v=6"></script>
+  <script src="js/inklistring.js?v=6"></script>
+  <script src="js/sidor.js?v=6"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 /* Begreppslistorna: läsa, spara, öppna fil och hämta gamla listor.
    Det här är det enda stället som rör webbläsarens minne. Inget skickas någonsin härifrån.
 
-   En lista: { id, namn, amne, ak: [7, 8], ord: [{ id, t: begrepp, f: förklaring }] }
+   En lista: { id, namn, amne, omrade, ak: [7, 8], ord: [{ id, t: begrepp eller fråga, f: förklaring eller svar }] }
    Varje begrepp har ett fast id. Elevens självskattning ska följa med även om förklaringen ändras. */
 const Minne = (() => {
   const NYCKEL = 'begreppad-listor', SPARAD = 'begreppad-senast-till-fil', GAMLA = 'pt-korsord-amnesbanker';
@@ -13,7 +13,7 @@ const Minne = (() => {
     if (!l || !Array.isArray(l.ord)) return null;
     const id = v => !nyaId && /^[\w-]+$/.test(text(v)) ? text(v) : nyttId();
     return {
-      id: id(l.id), namn: text(l.namn), amne: text(l.amne),
+      id: id(l.id), namn: text(l.namn), amne: text(l.amne), omrade: text(l.omrade),
       ak: [7, 8, 9].filter(a => Array.isArray(l.ak) && l.ak.map(Number).includes(a)),
       ord: l.ord.filter(Boolean).map(o => ({ id: id(o.id), t: text(o.t), f: text(o.f) }))
     };
@@ -30,8 +30,19 @@ const Minne = (() => {
 
   /* ---------- Standardlistor (listor/standard.js) ---------- */
   const standard = [];
-  function standardlista({ id, namn, amne, ak, ord }) {
-    standard.push({ id, namn, amne, ak, ord: ord.map(([kort, t, f]) => ({ id: id + '-' + kort, t, f })) });
+  function standardlista({ id, namn, amne, omrade = '', ak, ord }) {
+    standard.push({ id, namn, amne, omrade, ak, ord: ord.map(([kort, t, f]) => ({ id: id + '-' + kort, t, f })) });
+  }
+
+  /* ---------- Arbetsområden ----------
+     Ett område sparas inte. Det räknas ut: alla listor med samma ämne och arbetsområde, när de är minst två.
+     Det ser ut som en lista med allas ord, så flashcards fungerar likadant på det. */
+  const omradesId = l => 'omr-' + (l.amne + ' ' + l.omrade).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
+  function omraden() {
+    const o = new Map();
+    for (const l of [...standard, ...mina]) if (l.omrade.trim()) { const id = omradesId(l); o.set(id, [...(o.get(id) || []), l]); }
+    return [...o].filter(([, lekar]) => lekar.length > 1).map(([id, lekar]) => ({ id, namn: lekar[0].omrade.trim(), amne: lekar[0].amne, lekar,
+      ak: [...new Set(lekar.flatMap(l => l.ak))].sort(), ord: lekar.flatMap(l => l.ord.map(k => ({ ...k, lek: l.id }))) }));
   }
 
   /* ---------- Fil ---------- */
@@ -58,7 +69,7 @@ const Minne = (() => {
   }
 
   /* Lägger till listor utan att skriva över. En lista som redan finns med samma innehåll hoppas över. */
-  const innehall = l => JSON.stringify([l.namn, l.amne, l.ak, l.ord.filter(o => o.t || o.f).map(o => [o.t, o.f])]);
+  const innehall = l => JSON.stringify([l.namn, l.amne, l.omrade, l.ak, l.ord.filter(o => o.t || o.f).map(o => [o.t, o.f])]);
   function laggTill(listor) {
     const finns = new Set(mina.map(innehall)), nya = listor.filter(l => !finns.has(innehall(l)) && finns.add(innehall(l)));
     mina.push(...nya); spara();
@@ -78,9 +89,26 @@ const Minne = (() => {
     } catch (e) { return null; }
   }
 
+  /* Länk till flashcards för en eller flera listor. Den är komprimerad, eftersom ett helt område blir långt.
+     { n: namn, a: årskurser, l: [[listans namn, [[id, begrepp, förklaring], ...]], ...] }. Börjar med z. (komprimerad) eller p. (äldre webbläsare) */
+  const base64 = b => btoa(Array.from(b, x => String.fromCharCode(x)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const genom = async (bytes, strom) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(strom)).arrayBuffer());
+  async function kortlank(paket) {
+    const bytes = new TextEncoder().encode(JSON.stringify({ n: paket.namn, a: paket.ak, l: paket.lekar.map(l => [l.namn, l.kort.map(k => [k.id, k.t, k.f])]) }));
+    return self.CompressionStream ? 'z.' + base64(await genom(bytes, new CompressionStream('deflate-raw'))) : 'p.' + base64(bytes);
+  }
+  async function lasKortlank(kod) {
+    try {
+      let bytes = Uint8Array.from(atob(kod.slice(2).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+      if (kod[0] === 'z') bytes = await genom(bytes, new DecompressionStream('deflate-raw'));
+      const d = JSON.parse(new TextDecoder().decode(bytes));
+      const lekar = d.l.map(([namn, ord]) => stada({ namn, ak: d.a, ord: ord.map(([id, t, f]) => ({ id, t, f })) })).filter(l => l.ord.length);
+      return lekar.length ? { namn: text(d.n), ak: lekar[0].ak, lekar: lekar.map(l => ({ namn: l.namn, kort: l.ord })) } : null;
+    } catch (e) { return null; }
+  }
+
   /* ---------- Elevens framsteg, bara på elevens enhet ----------
-     Övningarna sparas per länk. Självskattningen sparas per begrepp och gäller i alla länkar. */
-  const SKATTNING = 'begreppad-skattning';
+     Övningarna sparas per länk. Flashcards sparas per begrepp i js/kort.js och gäller i alla länkar. */
   const lasObjekt = k => { try { const d = JSON.parse(localStorage.getItem(k)); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } };
   const sparaObjekt = (k, d) => { try { localStorage.setItem(k, JSON.stringify(d)); } catch (e) { /* privat läge: övningen går ändå att göra */ } };
   function elevminne(kod) {
@@ -88,25 +116,25 @@ const Minne = (() => {
     const nyckel = 'begreppad-elev-' + (h >>> 0).toString(36);
     const del = namn => ({ las: () => lasObjekt(nyckel)[namn], spara: d => sparaObjekt(nyckel, { ...lasObjekt(nyckel), [namn]: d }) });
     return {
-      ovning: k => k === 'flashcards' ? { las: () => lasObjekt(SKATTNING), spara: d => sparaObjekt(SKATTNING, { ...lasObjekt(SKATTNING), ...d }) } : del(k),
+      ovning: k => k === 'flashcards' || k === 'lar' ? KORT.minne(true) : del(k),
       variant: k => del(k + '-variant'),
       /* Glömmer en övning. Lämnar tillbaka en funktion som ångrar. */
       borjaOm(k, ord) {
-        const n = k === 'flashcards' ? SKATTNING : nyckel, fore = lasObjekt(n), nu = { ...fore };
-        if (k === 'flashcards') ord.forEach(o => delete nu[o.id]); else delete nu[k];
-        sparaObjekt(n, nu); return () => sparaObjekt(n, fore);
+        if (k === 'flashcards' || k === 'lar') return KORT.minne(true).borjaOm(ord);
+        const fore = lasObjekt(nyckel), nu = { ...fore }; delete nu[k];
+        sparaObjekt(nyckel, nu); return () => sparaObjekt(nyckel, fore);
       }
     };
   }
 
   return {
-    lank, lasLank, elevminne,
+    lank, lasLank, kortlank, lasKortlank, elevminne, omraden, omradesId,
     nyttId, spara, standard, standardlista, filtext, tolka, laggTill, gamla,
     get mina() { return mina; },
     lasOm() { mina = las(); },
-    hitta: id => mina.find(l => l.id === id) || standard.find(l => l.id === id),
+    hitta: id => mina.find(l => l.id === id) || standard.find(l => l.id === id) || omraden().find(o => o.id === id),
     arEgen: l => mina.includes(l),
-    ny() { const l = { id: nyttId(), namn: '', amne: '', ak: [], ord: [{ id: nyttId(), t: '', f: '' }] }; mina.push(l); spara(); return l; },
+    ny(som = { ak: [] }) { const l = { id: nyttId(), namn: '', amne: '', omrade: '', ...som, ord: [{ id: nyttId(), t: '', f: '' }] }; mina.push(l); spara(); return l; },
     kopiera(l) { const k = stada({ ...l, namn: l.namn + ' (kopia)' }, true); mina.push(k); spara(); return k; },
     /* Tar bort och ger tillbaka en funktion som ångrar */
     taBort(l) { const i = mina.indexOf(l); mina.splice(i, 1); spara(); return () => { mina.splice(i, 0, l); spara(); }; },
