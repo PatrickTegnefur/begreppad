@@ -154,17 +154,13 @@ function sidaLista(l) {
     el('div', { className: 'tva' },
       el('section', { className: 'pt-kort' }, huvud, antal, rader,
         el('div', { className: 'pt-knapprad' }, min
-          ? [knapp('Lägg till en rad', nyRad), knapp('Klistra in från Excel', () => { $('klistratext').value = ''; $('klistra').showModal(); }, SEK)]
+          ? [knapp('Lägg till en rad', nyRad), knapp('Klistra in', () => klistraIn(nya => { l.ord = l.ord.filter(o => o.t || o.f).concat(nya.map(k => ({ id: Minne.nyttId(), ...k }))); spara(); rita(); sag(antalText(nya.length, 'rad', 'rader') + ' lades till.'); }), SEK)]
           : knapp('Kopiera till mina listor', () => { ga('lista', Minne.kopiera(l)); sag('Kopian ligger bland dina listor och går att ändra.'); }, SEK))),
       el('aside', { className: 'sida' },
         el('div', { className: 'pt-kort' }, el('h3', {}, 'Gör en övning'), ovningar),
         el('div', { className: 'pt-kort' }, el('h3', {}, 'Dela listan med en kollega'), el('p', { className: 'liten' }, 'Kollegan väljer Öppna fil i begreppAD och får en egen kopia.'), knapp('Spara listan till fil', () => tillFil([l], l.namn), SEK),
           min && knapp('Ta bort listan', () => { const angra = Minne.taBort(l); ga('listor'); sag((l.namn || 'Listan') + ' togs bort.', () => { angra(); sidan(); }); }, DIS)))));
   rita();
-  $('klistraok').onclick = () => {
-    const nya = tolkaInklistrat($('klistratext').value);
-    l.ord = l.ord.filter(o => o.t || o.f).concat(nya); spara(); rita(); $('klistra').close(); sag(antalText(nya.length, 'rad', 'rader') + ' lades till.');
-  };
 }
 
 /* Vägen tillbaka: alla listor, och området om listan ligger i ett */
@@ -173,21 +169,72 @@ function vag(l) {
   return [el('a', { href: '#listor' }, '← Alla listor'), ...(o ? ['  /  ', el('a', { href: '#omrade/' + o.id }, o.namn)] : [])];
 }
 
-/* Två kolumner från Excel (tabb) eller begrepp; förklaring. Listor från till exempel Quizlet kan ha " - " eller ": " emellan. Excel sätter citattecken runt celler med radbrytning. */
-function tolkaInklistrat(text) {
-  const rader = []; let cell = '', rad = [], citat = false;
-  for (let i = 0; i <= text.length; i++) {
-    const c = text[i];
-    if (citat) { if (c === undefined) citat = false; else if (c !== '"') { cell += c; continue; } else if (text[i + 1] === '"') { cell += '"'; i++; continue; } else { citat = false; continue; } }
-    if (c === '"' && cell === '' && /^"(?:[^"]|"")*"(?=\t|\r?\n|$)/.test(text.slice(i))) { citat = true; continue; }
-    if (c === '\t') { rad.push(cell); cell = ''; } else if (c === '\n' || c === undefined) { rad.push(cell); rader.push(rad); cell = ''; rad = []; } else if (c !== '\r') cell += c;
+/* ---------- Klistra in ---------- */
+/* Steg 1 är en textruta, steg 2 en tabell där läraren rättar. klar(kort) får korten först när läraren trycker Lägg till. */
+function klistraIn(klar) {
+  const text = $('klistratext'), info = $('klistrainfo'), rutor = $('klistrarader'), ruta = $('klistra');
+  let kort = [], hoppat = [], historik = [], inklistrat = '';
+  const steg = visa => { $('klistra-in').hidden = visa; $('klistra-visa').hidden = !visa; ruta.classList.toggle('bred', visa); $('klistra-rubrik').textContent = visa ? 'Stämmer korten?' : 'Klistra in'; };
+  const andra = vad => { historik.push(kort.map(k => ({ ...k }))); vad(); rita(); };
+  const utan = () => kort.filter(k => k.t.trim() && !k.f.trim());
+  const fyllda = () => kort.filter(k => k.t.trim() || k.f.trim());
+
+  function rakna() {
+    const n = utan().length;
+    info.textContent = antalText(kort.length, 'kort', 'kort') + '. ' + (n ? antalText(n, 'saknar', 'saknar') + ' svar och är inte med i övningarna förrän du fyllt i det. ' : '')
+      + (hoppat.length ? 'Togs inte med: ' + hoppat.slice(0, 3).map(h => '”' + (h.length > 50 ? h.slice(0, 50) + ' …' : h) + '”').join(', ') + (hoppat.length > 3 ? ' och ' + (hoppat.length - 3) + ' till' : '') + '.' : '');
+    $('klistrasvar').hidden = !n; $('klistraangra').hidden = !historik.length; $('klistraok').disabled = !fyllda().length;
+    $('klistraok').textContent = 'Lägg till ' + antalText(fyllda().length, 'kort', 'kort');
+    [...rutor.children].forEach((r, i) => r.classList.toggle('saknar', !kort[i].f.trim()));
   }
-  const fyllda = rader.filter(r => r.join('').trim()), skiljer = [';', ' – ', ' - ', ': '].find(s => fyllda.filter(r => r.length < 2 && r[0].includes(s)).length > fyllda.length / 2) || ';';
-  return rader.map(r => {
-    if (r.length < 2) { const i = r[0].indexOf(skiljer); if (i >= 0) r = [r[0].slice(0, i), r[0].slice(i + skiljer.length)]; }
-    const rena = s => s.replace(/\s+/g, ' ').trim();
-    return { id: Minne.nyttId(), t: rena(r[0]), f: rena(r.slice(1).join(' ')) };
-  }).filter(o => o.t || o.f);
+  function rad(k, i) {
+    const falt = (del, namn) => el('textarea', { className: 'falt', rows: 1, value: k[del], placeholder: del === 'f' ? 'Svar saknas' : 'Fråga eller begrepp', 'aria-label': namn + ' ' + (i + 1), oninput: e => { k[del] = e.target.value; vax(e.target); rakna(); } });
+    const t = falt('t', 'Fråga'), f = falt('f', 'Svar');
+    let sist = t; t.onfocus = () => sist = t; f.onfocus = () => sist = f;
+    const dela = () => {
+      const p = sist.selectionStart, a = sist.value.slice(0, p).trim(), b = sist.value.slice(p).trim();
+      if (!a || !b) { sist.focus(); info.textContent = 'Ställ markören där texten ska delas och tryck på Dela igen.'; return; }
+      andra(() => { if (sist === t) { k.t = a; k.f = (b + ' ' + k.f).trim(); } else { k.f = a; kort.splice(i + 1, 0, { t: b, f: '' }); } });
+    };
+    const liten = (namn, tecken, vid, av) => el('button', { type: 'button', className: 'litenknapp', title: namn, 'aria-label': namn + ', kort ' + (i + 1), disabled: !!av, onclick: vid }, ikon(tecken));
+    return el('div', { className: 'klistrarad' }, el('span', { className: 'liten' }, i + 1), t, f, el('div', { className: 'verktyg' },
+      liten('Dela vid markören', 'M12 3v18M8 8l-4 4 4 4M16 8l4 4-4 4', dela),
+      // Raden hör till svaret ovanför, det är det vanligaste felet i text från pdf
+      liten('Slå ihop med kortet ovanför', 'M12 20V5M6 11l6-6 6 6', () => andra(() => { const o = kort[i - 1]; o.f = [o.f, k.t, k.f].map(x => x.trim()).filter(Boolean).join(' '); kort.splice(i, 1); }), !i),
+      liten('Ta bort', 'M6 6l12 12M18 6L6 18', () => andra(() => kort.splice(i, 1)))));
+  }
+  function rita() { rutor.replaceChildren(...kort.map(rad)); rakna(); rutor.querySelectorAll('textarea').forEach(vax); }
+
+  const nyckel = s => s.toLowerCase().replace(/[^a-zåäö0-9]/g, '');
+  function visaKort() {
+    const r = INKLISTRING.tolka(text.value);
+    if (!r.kort.length) {
+      if (kort.length) return steg(true);
+      text.placeholder = 'Klistra in texten här först'; return text.focus();
+    }
+    if (kort.length) {   // svar från en AI-tjänst eller mer text: fyll i de som saknas, resten blir nya kort
+      const fore = kort.map(k => ({ ...k }));
+      r.kort.forEach(n => { const k = kort.find(k => nyckel(k.t) === nyckel(n.t)); if (!k) kort.push(n); else if (!k.f.trim()) k.f = n.f; });
+      historik.push(fore); hoppat = r.hoppat;
+    } else { kort = r.kort; hoppat = r.hoppat; inklistrat = text.value; }
+    text.value = ''; steg(true); rita(); rutor.scrollTop = 0;
+  }
+
+  text.value = ''; text.placeholder = text.dataset.exempel = text.dataset.exempel || text.placeholder;
+  text.onpaste = e => {
+    const t = INKLISTRING.tabell(e.clipboardData.getData('text/html'));
+    if (t) { e.preventDefault(); text.setRangeText(t, text.selectionStart, text.selectionEnd, 'end'); }
+  };
+  $('klistravidare').onclick = visaKort;
+  $('klistraangra').onclick = () => { kort = historik.pop(); rita(); };
+  const mer = () => { steg(false); text.placeholder = 'Klistra in svaren här'; text.focus(); };
+  $('klistratillbaka').onclick = () => { kort = []; hoppat = []; historik = []; text.placeholder = text.dataset.exempel; text.value = inklistrat; steg(false); text.focus(); };
+  $('klistraok').onclick = () => { const nya = fyllda().map(k => ({ t: k.t.trim(), f: k.f.trim() })); ruta.close(); klar(nya); };
+  $('klistrasvar').replaceChildren(el('p', { className: 'liten' }, 'Skriv svaren direkt i tabellen, eller låt skolans AI-tjänst föreslå dem: kopiera prompten, klistra in den där och hämta svaren hit. Läs igenom svaren innan eleverna får dem.'),
+    el('div', { className: 'pt-knapprad' },
+      knapp('Kopiera AI-prompt', async e => { const k = e.currentTarget; try { await navigator.clipboard.writeText(INKLISTRING.prompt(utan().map(x => x.t.trim()))); k.textContent = 'Kopierad'; } catch (x) { k.textContent = 'Gick inte att kopiera'; } setTimeout(() => k.textContent = 'Kopiera AI-prompt', 2500); }, SEK),
+      knapp('Klistra in svaren', mer, SEK)));
+  steg(false); ruta.showModal();
 }
 
 /* ---------- En övning: samma upplägg för alla ---------- */

@@ -43,13 +43,27 @@
   <div id="ruta" role="status" hidden></div>
   <input type="file" id="fil" accept=".json,application/json" hidden>
 
+  <!-- Två steg: klistra in, sedan rätta i en förhandsvisning. Raderna ritas av js/sidor.js -->
   <dialog id="klistra" aria-labelledby="klistra-rubrik">
-    <h3 id="klistra-rubrik">Klistra in från Excel</h3>
-    <p class="liten">En rad per kort, med begrepp eller fråga först. Kopiera två kolumner från Excel eller Word, en lista från Quizlet, eller skriv fråga; svar.</p>
-    <textarea class="falt" id="klistratext" aria-label="Rader att klistra in" placeholder="Densitet; Hur mycket något väger per volym&#10;Vad bildas i fotosyntesen?; Glukos och syre"></textarea>
-    <div class="pt-knapprad">
-      <button class="pt-knapp" id="klistraok" type="button">Lägg till</button>
-      <button class="pt-knapp pt-knapp--diskret" type="button" data-stang>Avbryt</button>
+    <h3 id="klistra-rubrik">Klistra in</h3>
+    <div id="klistra-in">
+      <p class="liten">Kopiera frågor eller begrepp från Word, en pdf, Excel eller OneNote. Med eller utan svar går lika bra. Du får se och rätta korten innan de läggs till.</p>
+      <textarea class="falt" id="klistratext" aria-label="Text att klistra in" placeholder="1. Vad bildas i fotosyntesen?&#10;Glukos och syre&#10;2. Vad är densitet?&#10;Massa per volym"></textarea>
+      <div class="pt-knapprad">
+        <button class="pt-knapp" id="klistravidare" type="button">Visa korten</button>
+        <button class="pt-knapp pt-knapp--diskret" type="button" data-stang>Avbryt</button>
+      </div>
+    </div>
+    <div id="klistra-visa" hidden>
+      <p class="liten" id="klistrainfo" role="status"></p>
+      <div id="klistrarader"></div>
+      <div id="klistrasvar" class="klistrasvar"></div>
+      <div class="pt-knapprad">
+        <button class="pt-knapp" id="klistraok" type="button">Lägg till</button>
+        <button class="pt-knapp pt-knapp--sekundar" id="klistraangra" type="button">Ångra</button>
+        <button class="pt-knapp pt-knapp--diskret" id="klistratillbaka" type="button">Tillbaka</button>
+        <button class="pt-knapp pt-knapp--diskret" type="button" data-stang>Avbryt</button>
+      </div>
     </div>
   </dialog>
 
@@ -68,6 +82,7 @@
   <script src="listor/standard.js?v=6"></script>
   <script src="js/ovningar.js?v=6"></script>
   <script src="js/utskrift.js?v=6"></script>
+  <script src="js/inklistring.js?v=6"></script>
   <script src="js/sidor.js?v=6"></script>
 </body>
 </html>

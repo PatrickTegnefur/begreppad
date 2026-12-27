@@ -8,6 +8,7 @@ Sidan finns på https://patricktegnefur.github.io/begreppad/
 |---|---|
 | `listor/standard.js` | Standardlistorna som alla ser. Här fyller du på med begrepp |
 | `js/minne.js` | Sparar egna listor, läser och skriver filer, hämtar listor från gamla korsordet |
+| `js/inklistring.js` | Gör om text från Word, pdf, Excel och OneNote till kort |
 | `js/sidor.js` | Sidorna: alla listor, en lista, en övning |
 | `js/kort.js`, `kort.css` | Flashcards: Kort, Lär och elevens sida |
 | `js/ovningar.js` | De andra övningarna |
