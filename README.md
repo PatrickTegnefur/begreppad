@@ -8,6 +8,7 @@ Sidan finns på https://patricktegnefur.github.io/begreppad/
 |---|---|
 | `listor/standard.js` | Standardlistorna som alla ser. Här fyller du på med begrepp |
 | `js/minne.js` | Sparar egna listor, läser och skriver filer, hämtar listor från gamla korsordet |
+| `js/bilder.js` | Förminskar bilder innan de sparas på ett kort |
 | `js/inklistring.js` | Gör om text från Word, pdf, Excel och OneNote till kort |
 | `js/sidor.js` | Sidorna: alla listor, en lista, en övning |
 | `js/kort.js`, `kort.css` | Flashcards: Kort, Lär och elevens sida |
@@ -23,9 +24,13 @@ Det enda som byggs är `js/filmall.js` (se nedan). Utseendet kommer från PT Des
 Öppna `listor/standard.js`, kopiera en rad och ändra den. Instruktionen står överst i filen.
 Ändra aldrig ett id som redan används, eftersom elevernas självskattning ska höra ihop med det.
 
+## Bilder på korten
+
+Läraren klistrar in, drar dit eller väljer en bild. Den förminskas till högst 900 punkter och sparas i webbläsarens större minne (IndexedDB), eftersom localStorage bara rymmer några MB. Listfiler och html-filen till eleverna har bilderna i sig. En elevlänk rymmer inga bilder.
+
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=6`, och raden med `filmall.js` i `js/sidor.js`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=7`, och raden med `filmall.js` i `js/sidor.js`.
 Höj siffran på alla ställen när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Arbetsområden
