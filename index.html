@@ -11,7 +11,8 @@
   <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
   <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
   <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
-  <link rel="stylesheet" href="begreppad.css?v=5">
+  <link rel="stylesheet" href="kort.css?v=6">
+  <link rel="stylesheet" href="begreppad.css?v=6">
   <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
 </head>
 <body class="pt">
@@ -43,9 +44,9 @@
   <input type="file" id="fil" accept=".json,application/json" hidden>
 
   <dialog id="klistra" aria-labelledby="klistra-rubrik">
-    <h3 id="klistra-rubrik">Klistra in begrepp</h3>
-    <p class="liten">Ett begrepp per rad. Kopiera två kolumner från Excel, eller skriv begrepp; förklaring.</p>
-    <textarea class="falt" id="klistratext" aria-label="Begrepp och förklaringar" placeholder="Densitet; Hur mycket något väger per volym"></textarea>
+    <h3 id="klistra-rubrik">Klistra in från Excel</h3>
+    <p class="liten">En rad per kort, med begrepp eller fråga först. Kopiera två kolumner från Excel eller Word, en lista från Quizlet, eller skriv fråga; svar.</p>
+    <textarea class="falt" id="klistratext" aria-label="Rader att klistra in" placeholder="Densitet; Hur mycket något väger per volym&#10;Vad bildas i fotosyntesen?; Glukos och syre"></textarea>
     <div class="pt-knapprad">
       <button class="pt-knapp" id="klistraok" type="button">Lägg till</button>
       <button class="pt-knapp pt-knapp--diskret" type="button" data-stang>Avbryt</button>
@@ -62,10 +63,11 @@
     </div>
   </dialog>
 
-  <script src="js/minne.js?v=5"></script>
-  <script src="listor/standard.js?v=5"></script>
-  <script src="js/ovningar.js?v=5"></script>
-  <script src="js/utskrift.js?v=5"></script>
-  <script src="js/sidor.js?v=5"></script>
+  <script src="js/kort.js?v=6"></script>
+  <script src="js/minne.js?v=6"></script>
+  <script src="listor/standard.js?v=6"></script>
+  <script src="js/ovningar.js?v=6"></script>
+  <script src="js/utskrift.js?v=6"></script>
+  <script src="js/sidor.js?v=6"></script>
 </body>
 </html>

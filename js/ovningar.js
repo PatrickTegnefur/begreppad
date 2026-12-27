@@ -129,25 +129,9 @@ OVNINGAR.ordgomma = (ruta, ord, el, knapp, { variant, minne } = {}) => {
   return { n: N, g: rutor.map(r => r.textContent).join('') };
 };
 
-/* ---------- Flashcards med självskattning ---------- */
-/* Skattningen sparas per begrepp (id: 0, 1 eller 2), så den följer med till andra länkar med samma begrepp */
-OVNINGAR.flashcards = (ruta, ord, el, knapp, { minne } = {}) => {
-  const skatt = { ...((minne && minne.las()) || {}) }, NAMN = ['Kan inte', 'Osäker', 'Kan']; let i = 0, vand = false, forst = 'f';
-  const kan = ord.filter(o => skatt[o.id] === 2), resten = ord.filter(o => skatt[o.id] !== 2), fortsatt = kan.length > 0 && resten.length > 0;
-  let ko = blanda(fortsatt ? resten : ord);
-  const rita = () => {
-    const lage = el('div', { className: 'lage' }, [2, 1, 0].map(n => el('span', { className: 's' + n }, NAMN[n] + ': ' + ord.filter(o => skatt[o.id] === n).length)));
-    if (i >= ko.length) {
-      const kvar = ord.filter(o => skatt[o.id] !== 2);
-      ruta.replaceChildren(lage, el('h3', {}, kvar.length ? 'Bra jobbat! Några kort är värda en gång till.' : 'Du kan alla begrepp!'), el('p', {}, kvar.map(o => o.t).join(', ')), el('div', { className: 'pt-knapprad' }, kvar.length ? knapp('Öva på de ' + kvar.length + ' kvar', () => { ko = blanda(kvar); i = 0; vand = false; rita(); }) : null, knapp('Alla kort igen', () => { ko = blanda(ord); i = 0; vand = false; rita(); }, 'pt-knapp--sekundar'))); return;
-    }
-    const o = ko[i], sida = (forst === 'f') !== vand ? 'f' : 't';
-    ruta.replaceChildren(lage, el('p', { className: 'liten' }, 'Kort ' + (i + 1) + ' av ' + ko.length + (fortsatt && ko.length === resten.length && !i ? '. De du redan kan är bortplockade.' : '')),
-      el('button', { className: 'kortet' + (sida === 't' ? ' begrepp' : ''), type: 'button', onclick: () => { vand = !vand; rita(); ruta.querySelector('.kortet').focus(); } }, sida === 't' ? el('b', {}, o.t) : el('span', {}, o.f), el('small', {}, vand ? 'Hur gick det?' : 'Tänk efter och tryck för att vända')),
-      vand ? el('div', { className: 'skatta' }, NAMN.map((n, s) => el('button', { className: 's' + s, type: 'button', onclick: () => { skatt[o.id] = s; if (minne) minne.spara({ [o.id]: s }); i++; vand = false; rita(); } }, n))) : el('div', { className: 'pt-knapprad' }, knapp(forst === 'f' ? 'Visa begreppet först' : 'Visa förklaringen först', () => { forst = forst === 'f' ? 't' : 'f'; rita(); }, 'pt-knapp--diskret pt-knapp--liten')));
-  };
-  rita();
-};
+/* ---------- Flashcards ligger i kort.js ---------- */
+OVNINGAR.flashcards = (ruta, ord, el, knapp, { minne } = {}) => KORT.ovaKort(ruta, ord, minne || KORT.minne(false));
+OVNINGAR.lar = (ruta, ord, el, knapp, { minne } = {}) => KORT.ovaLar(ruta, ord, minne || KORT.minne(false));
 
 /* ---------- Quiz och bokstavsmix: gemensam omgång som går att fortsätta på ---------- */
 function omgang(ord, minne) {

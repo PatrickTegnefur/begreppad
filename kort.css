@@ -1,0 +1,110 @@
+/* Flashcards. Ligger också i html-filerna till eleverna, se js/kort.js. Alla klasser börjar med fc-. */
+[hidden]{display:none!important}
+.fc-mellan{margin:28px 0 14px!important}
+.fc-ovning{max-width:860px;margin:0 auto}
+.pt .fc-bakat{min-height:44px;padding:6px 0;border:0;background:none;color:var(--accent-ink)}
+.fc-nolla{margin-top:28px!important}
+
+/* Bunten i perspektiv */
+.fc-huvud{display:flex;align-items:center;gap:24px;margin-bottom:16px}
+.pt .fc-huvud h2{margin:8px 0 6px;font-size:clamp(1.7rem,1.2rem + 2vw,2.4rem);font-weight:800;overflow-wrap:break-word}
+.fc-huvud p{margin:0}
+.fc-huvud>div:last-child{min-width:0}
+.fc-bunt{width:300px;height:230px;display:grid;place-items:center;perspective:900px;flex:none}
+.fc-bunt__in{position:relative;width:210px;height:140px;transform-style:preserve-3d;transform:rotateX(48deg) rotateZ(-28deg);transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
+.fc-blad{position:absolute;inset:0;display:grid;place-items:center;padding:14px;border:1.5px solid var(--kant);border-radius:12px;background:var(--surface);text-align:center;font:700 1.05rem/1.25 var(--font-head)}
+.fc-blad>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.fc-blad:nth-child(even){background:var(--farg)}
+.fc-blad:last-child{background:var(--surface)}
+.fc-blad:first-child{box-shadow:-14px 20px 30px rgba(16,14,40,.32)}
+@media(hover:hover){.fc-bunt:hover .fc-bunt__in{transform:rotateX(28deg) rotateZ(-10deg)}}
+
+/* Kort och Lär */
+.fc-satten{display:grid;gap:16px;grid-template-columns:1fr 1fr;margin-bottom:16px}
+.fc-satt{display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:center;padding:20px;border:0;border-radius:var(--radius-md);background:var(--accent);color:var(--on-accent);text-align:left;font:300 .95rem/1.4 var(--font-body);cursor:pointer;transition:transform .25s var(--studs)}
+.fc-satt svg{grid-row:span 2;width:40px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.fc-satt b{font:700 1.3rem/1.2 var(--font-head)}
+@media(hover:hover){.fc-satt:hover{transform:translateY(-3px)}}
+
+/* Kortlekar och områden: två kort sticker fram bakom, och breder ut sig när man pekar */
+.fc-lekar{isolation:isolate;display:grid;gap:36px 28px;padding:4px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.fc-lek{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:132px;padding:18px;border:1.5px solid var(--kant);border-radius:var(--radius-md);background:var(--surface);color:var(--text);text-align:left;font:300 .9rem/1.4 var(--font-body);cursor:pointer;box-shadow:0 10px 22px -8px rgba(16,14,40,.25);transition:transform .25s var(--studs)}
+.fc-lek b{margin-bottom:auto;padding-bottom:12px;font:700 1.15rem/1.25 var(--font-head);overflow-wrap:break-word;max-width:100%}
+.fc-lek>span{color:var(--muted)}
+.fc-lek::before,.fc-lek::after{content:"";position:absolute;inset:0;z-index:-1;border:1.5px solid var(--kant);border-radius:inherit;transition:transform .3s var(--studs)}
+.fc-lek::before{background:var(--farg);transform:translate(3px,9px) rotate(2.4deg)}
+.fc-lek::after{background:var(--surface);transform:translate(-1px,5px) rotate(-1.3deg)}
+.fc-lek--omrade{box-shadow:0 6px 0 -1px var(--surface),0 7.5px 0 -1px var(--kant),0 13px 0 -2px var(--farg),0 14.5px 0 -2px var(--kant),0 24px 26px -8px rgba(16,14,40,.28)}
+.fc-lek--omrade::before{transform:translate(5px,16px) rotate(2.8deg)}
+.fc-lek--omrade::after{transform:translate(-3px,12px) rotate(-1.8deg)}
+@media(hover:hover){.fc-lek:hover{transform:translateY(-4px)}.fc-lek:hover::before{transform:translate(8px,14px) rotate(5deg)}.fc-lek:hover::after{transform:translate(-5px,10px) rotate(-3.5deg)}}
+
+/* Alla kort */
+.fc-listhuvud{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.fc-alla ul,.fc-kvar{list-style:none;margin:0;padding:0}
+.fc-alla li{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1.5fr);gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border);overflow-wrap:break-word}
+.fc-bock{width:22px;height:22px;display:grid;place-items:center;border:1.5px solid var(--border);border-radius:50%;font-size:.8rem;font-weight:500}
+.fc-bock.ja{border-color:transparent;background:var(--correct-soft);color:var(--correct)}
+
+/* Övningen */
+.fc-segment{display:flex;gap:4px;margin:4px 0 24px}
+.fc-segment i{flex:1;height:8px;border-radius:9px;background:var(--border)}
+.fc-segment .nu{background:var(--muted)}.fc-segment .kan{background:var(--gron)}.fc-segment .ova{background:var(--orange)}
+.fc-segment .halv{background:linear-gradient(90deg,var(--gron) 50%,var(--border) 50%)}
+.fc-bord{display:grid;grid-template-columns:84px minmax(0,1fr) 84px;gap:18px;align-items:center}
+.fc-hog{display:grid;justify-items:center;gap:6px;font-size:.85rem;text-align:center}
+.fc-hog b{font:700 1.3rem var(--font-head);font-variant-numeric:tabular-nums}
+.fc-hog__kort{width:60px;height:42px;border:1.5px solid var(--kant);border-radius:7px;background:var(--h);box-shadow:0 4px 0 -1px var(--surface),0 5px 0 0 var(--kant)}
+.fc-hog--ova{--h:var(--orange)}.fc-hog--kan{--h:var(--gron)}
+.fc-hogen{position:relative;isolation:isolate}
+.fc-lager i{position:absolute;inset:0;border:1.5px solid var(--kant);border-radius:var(--radius-lg);background:var(--surface)}
+.fc-lager i:nth-child(1){z-index:5;transform:translateY(5px) rotate(.5deg)}
+.fc-lager i:nth-child(2){z-index:4;transform:translateY(9px) rotate(-.7deg)}
+.fc-lager i:nth-child(3){z-index:3;transform:translateY(13px) rotate(.9deg)}
+.fc-lager i:nth-child(4){z-index:2;transform:translateY(16px) rotate(-.4deg)}
+.fc-lager i:nth-child(5){z-index:1;transform:translateY(20px) rotate(.3deg)}
+.fc-kort{position:relative;z-index:6;display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;perspective:1400px}
+.pt .fc-kort:focus-visible{outline-offset:6px;border-radius:var(--radius-lg)}
+.fc-kort__inre{display:grid;transform-style:preserve-3d;transition:rotate .25s ease-out}
+.fc-vand .fc-kort__inre{transform:rotateY(180deg)}
+.fc-sida{grid-area:1/1;min-width:0;min-height:clamp(250px,42vh,380px);display:grid;place-items:center;padding:28px;border:1.5px solid var(--kant);border-radius:var(--radius-lg);background:var(--surface);box-shadow:var(--shadow-kort);text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:visibility 0s .24s}
+.fc-sida--bak{transform:rotateY(180deg);background:linear-gradient(var(--surface2),var(--surface2)) var(--surface)}
+/* Baksidan visas aldrig förrän kortet är vänt halvvägs. Temabytet plattar till 3D-kortet, och då räcker inte backface-visibility. */
+.fc-sida--bak,.fc-vand .fc-sida{visibility:hidden}
+.fc-vand .fc-sida--bak{visibility:visible}
+.fc-direkt .fc-sida{transition:none}
+.fc-text{font:700 clamp(1.4rem,1.1rem + 1.8vw,2.2rem)/1.3 var(--font-head);overflow-wrap:break-word;min-width:0;max-width:100%}
+.fc-text--lang{font:400 clamp(1.1rem,1rem + .7vw,1.4rem)/1.5 var(--font-body);max-width:32ch}
+.fc-rad{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;min-height:56px;margin-top:36px}
+.fc-rad .pt-knapp{min-height:52px;min-width:150px;white-space:nowrap}
+.pt .fc-val{color:#100e28}.fc-val--ova{background:var(--orange)}.fc-val--ova::before{content:"↻"}.fc-val--kan{background:var(--gron)}.fc-val--kan::before{content:"✓"}
+.pt .fc-tangenter{margin:10px auto 0;text-align:center;color:var(--muted);font-size:.85rem}
+@media(hover:none){.pt .fc-tangenter{display:none}}
+.fc-mitt{text-align:center;margin-top:12px}
+.fc-flygande{position:fixed;z-index:50;pointer-events:none;border:1.5px solid var(--kant);border-radius:var(--radius-lg);background:var(--surface)}
+.fc-klart{max-width:600px;margin:0 auto}
+.fc-kvar{margin-bottom:16px}
+.fc-kvar li{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;padding:10px 0;border-top:1px solid var(--border);overflow-wrap:break-word}
+.fc-kvar li>*{min-width:0}.fc-kvar li span:first-child{font-weight:500}
+
+.fc-fraga{display:grid;justify-items:center;text-align:center;padding:12px 0 28px}
+.fc-flerval{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.fc-alt{min-height:60px;padding:10px 16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:400 1.05rem/1.4 var(--font-body);cursor:pointer}
+@media(hover:hover){.fc-alt:hover{border-color:var(--accent)}}
+.fc-alt.fc-ratt{border-color:var(--correct-line);background:var(--correct-soft)}.fc-ratt::before{content:"✓ ";color:var(--correct)}
+.fc-alt.fc-fel{border-color:var(--wrong-line);background:var(--wrong-soft)}.fc-fel::before{content:"↻ ";color:var(--wrong)}
+.fc-skriv{display:flex;gap:10px}.fc-skriv .pt-svar{flex:1;width:auto;min-width:0;text-align:left;padding-left:14px}
+.fc-falt{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:300 1rem/1.5 var(--font-body);resize:vertical}
+.fc-facit{margin-top:12px;padding:14px 16px;border-radius:var(--radius-sm);background:var(--surface2)}.pt .fc-facit p{margin:4px 0 0}
+
+.fc-tavla{display:grid;align-content:center;justify-items:center;gap:28px;width:100%;min-height:62vh;padding:32px;border:1.5px solid var(--kant);border-radius:var(--radius-lg);background:var(--surface);color:var(--text);box-shadow:var(--shadow-kort);cursor:pointer;font:inherit}
+.fc-tavla__fraga{font:700 clamp(2rem,1.2rem + 4vw,4rem)/1.2 var(--font-head)}.fc-tavla__svar{font:400 clamp(1.4rem,1rem + 2.4vw,2.6rem)/1.35 var(--font-body)}.fc-dold{visibility:hidden}
+
+@media(max-width:640px){
+  .fc-huvud{flex-direction:column;align-items:flex-start;gap:0}.fc-bunt{width:100%;height:200px;zoom:.9}
+  .fc-satten{gap:10px}.fc-satt{grid-template-columns:1fr;align-content:start;padding:16px}.fc-satt svg{width:30px;margin-bottom:6px}
+  .fc-alla li{grid-template-columns:26px 1fr}.fc-alla li>:last-child{grid-column:2;margin-top:-8px}
+  .fc-bord{grid-template-columns:1fr 1fr;gap:32px 14px}.fc-hogen{grid-row:1;grid-column:1/-1}
+  .fc-hog{grid-template-columns:auto auto auto;justify-content:center;align-items:center}.fc-hog__kort{width:26px;height:18px;border-radius:4px}
+  .fc-segment{margin-bottom:14px}.fc-rad{flex-wrap:nowrap;margin-top:14px}.fc-rad .pt-knapp{min-width:0;flex:1;padding-inline:10px}
+}

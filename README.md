@@ -1,6 +1,6 @@
 # begreppAD
 
-Träna begrepp i alla ämnen. Välj en begreppslista och gör korsord, ordgömma, flashcards, quiz, bokstavsmix eller memory av den.
+Träna begrepp i alla ämnen. Välj en begreppslista och gör flashcards, korsord, ordgömma, quiz, bokstavsmix eller memory av den. Listorna kan också innehålla frågor och svar.
 
 Sidan finns på https://patricktegnefur.github.io/begreppad/
 
@@ -9,11 +9,13 @@ Sidan finns på https://patricktegnefur.github.io/begreppad/
 | `listor/standard.js` | Standardlistorna som alla ser. Här fyller du på med begrepp |
 | `js/minne.js` | Sparar egna listor, läser och skriver filer, hämtar listor från gamla korsordet |
 | `js/sidor.js` | Sidorna: alla listor, en lista, en övning |
-| `js/ovningar.js` | Övningarna |
+| `js/kort.js`, `kort.css` | Flashcards: Kort, Lär och elevens sida |
+| `js/ovningar.js` | De andra övningarna |
+| `js/filmall.js` | Mall för html-filen till eleverna. Byggs av `bygg/filmall.py`, ändra inte för hand |
 | `js/utskrift.js` | Arbetsblad, kort att klippa ut och facit på A4 |
 | `begreppad.css` | Utseende utöver PT Design 2.0 |
 
-Inget behöver byggas eller installeras. Utseendet kommer från PT Design 2.0 (`https://patricktegnefur.github.io/brand/`).
+Det enda som byggs är `js/filmall.js` (se nedan). Utseendet kommer från PT Design 2.0 (`https://patricktegnefur.github.io/brand/`).
 
 ## Fylla på standardlistorna
 
@@ -22,8 +24,22 @@ Inget behöver byggas eller installeras. Utseendet kommer från PT Design 2.0 (`
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=5`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=6`, och raden med `filmall.js` i `js/sidor.js`.
 Höj siffran på alla ställen när du har ändrat en `.js`- eller `.css`-fil.
+
+## Arbetsområden
+
+Listor med samma ämne och arbetsområde (`omrade`) samlas automatiskt när de är minst två. Området sparas inte någonstans, utan räknas ut.
+Ett område kan övas blandat och delas med eleverna som en länk eller en html-fil.
+
+## Html-filen till eleverna
+
+Läraren trycker på Spara som fil till eleverna. Filen innehåller korten, designen och `js/kort.js`, och fungerar utan nät.
+När `js/kort.js`, `kort.css` eller den gemensamma designen har ändrats behöver mallen byggas om:
+
+    python3 bygg/filmall.py MAPPEN-BRAND
+
+`MAPPEN-BRAND` är mappen `brand/` i repot PatrickTegnefur.github.io.
 
 ## Uppgifter stannar på datorn
 
@@ -33,9 +49,10 @@ Sidan har en spärr (Content-Security-Policy) som stoppar försök att skicka up
 ## Elevlänkar
 
 Hela övningen ligger i länken efter `#`, och den delen skickas aldrig till någon server. Korsord och ordgömma har sin layout i länken, så alla elever får samma.
-Elevens framsteg sparas i elevens webbläsare, utan namn. Självskattningen i flashcards sparas per begrepp (`begreppad-skattning`) och följer med mellan länkar.
+Elevens framsteg sparas i elevens webbläsare, utan namn. Flashcards sparas per begrepp (`begreppad-steg`) och följer med mellan länkar. Den gamla självskattningen (`begreppad-skattning`) läses in första gången.
 Den som kan läsa koden i länken kan få fram svaren, så verktyget passar övning bättre än prov.
-Ändra inte formen på länken (`lank` och `lasLank` i `js/minne.js`) utan att gamla länkar fortfarande går att öppna.
+Flashcards har egna, komprimerade länkar som börjar med `z.` (`kortlank` och `lasKortlank`).
+Ändra inte formen på länkarna (`lank`, `lasLank`, `kortlank` och `lasKortlank` i `js/minne.js`) utan att gamla länkar fortfarande går att öppna.
 
 ## Villkor
 

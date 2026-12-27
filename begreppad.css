@@ -10,7 +10,7 @@ textarea.falt{resize:vertical;field-sizing:content}
 button.listkort{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:132px;padding:20px}
 button.listkort:hover{border-color:var(--accent)}
 .listkort b{font:700 1.1rem var(--font-head)}
-.listkort span.ord{color:var(--muted);font-size:.9rem;line-height:1.45}
+.listkort span.ord{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--muted);font-size:.9rem;line-height:1.45}
 .listkort .pt-rad{margin-top:auto}
 .tva{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,330px);align-items:start}
 .tva>*{min-width:0}
@@ -62,15 +62,6 @@ button.listkort:hover{border-color:var(--accent)}
 .mem button{min-height:112px;padding:8px;border:1.5px solid var(--kant);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font:300 .88rem/1.35 var(--font-body);cursor:pointer;overflow-wrap:anywhere}
 .mem button:not(.upp){background:var(--surface) url(bilder/ad-fagel.png) center/64px no-repeat}
 .mem .upp{background:var(--surface);border-color:var(--text)}.mem .ok{background:var(--correct-soft);border-color:var(--correct-line)}.mem .t{font-weight:500;font-size:1rem}
-.kortet{width:100%;min-height:230px;padding:28px;border:2px solid var(--text);border-radius:var(--radius-md);background:var(--surface);color:var(--text);font:300 1.25rem/1.5 var(--font-body);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
-.kortet.begrepp b{font:700 1.7rem var(--font-head);overflow-wrap:anywhere}
-.kortet small{color:var(--muted);font-size:.85rem}
-.skatta{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
-.skatta button{min-height:56px;border-radius:var(--radius-sm);border:1.5px solid;font:500 1rem var(--font-body);cursor:pointer;padding:6px}
-.s0{background:var(--wrong-soft);border-color:var(--wrong-line)!important;color:var(--wrong)}
-.s1{background:var(--ak8-soft);border-color:var(--gul)!important;color:var(--ak8-ink)}
-.s2{background:var(--correct-soft);border-color:var(--correct-line)!important;color:var(--correct)}
-.lage{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.lage span{padding:3px 12px;border-radius:99px;border:1.5px solid;font-size:.88rem;font-weight:500}
 #ruta{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;width:max-content;max-width:calc(100% - 32px);padding:12px 20px;border-radius:var(--radius-sm);background:var(--accent);color:var(--on-accent);box-shadow:var(--shadow-md)}
 dialog{border:1.5px solid var(--kant);border-radius:var(--radius-md);background:var(--surface);color:var(--text);padding:24px;width:min(560px,calc(100% - 32px))}
 dialog::backdrop{background:rgba(16,14,40,.45)}
@@ -136,3 +127,8 @@ dialog textarea{min-height:170px}
 .tio .pkort{height:52mm;margin:0;padding:5mm 7mm;border:0;font-size:13pt;overflow:hidden}
 .tio .pkort.begrepp{font-size:19pt}
 .fram .pkort{outline:.75pt solid #000;outline-offset:-.375pt}
+.filter{display:grid;gap:8px;justify-items:end}
+.falt2 .hel{grid-column:1/-1}
+.grupp+.fc-lekar{margin-bottom:44px}
+@media(max-width:860px){.filter{justify-items:start}}
+@media(max-width:1100px) and (min-width:861px){.tva .fc-bunt{width:230px;zoom:.85}}
