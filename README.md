@@ -34,7 +34,7 @@ Läraren klistrar in, drar dit eller väljer en bild. Den förminskas till högs
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=15`, och raden med `filmall.js` i `js/sidor.js`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=16`, och raden med `filmall.js` i `js/sidor.js`.
 Höj siffran på alla ställen när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Arbetsområden
@@ -68,7 +68,7 @@ Startsidan går att filtrera på årskurs och ämne. Knapparna byggs av de ämne
 
 ## Uppläsning
 
-Korten läses upp med röster som finns på elevens enhet, utan nät och utan AI-tjänster. Webbläsarens röster på nätet används aldrig, för de skulle skicka texten till en server (`localService` i `js/kort.js`). Är ämnet engelska, tyska, franska eller spanska läses den ena sidan på språket, och läraren väljer vilken i listan.
+Korten läses upp med röster som finns på elevens enhet, utan nät och utan AI-tjänster. I Edge går det också att välja Sofie eller Mattias i menyn när man övar. De läser via nätet, så kortets text skickas då till Microsoft. De är aldrig förvalda (`natroster` i `js/kort.js`), och svarar de inte läser datorns egen röst i stället. Är ämnet engelska, tyska, franska eller spanska läses den ena sidan på språket, och läraren väljer vilken i listan.
 Flashcards har egna, komprimerade länkar som börjar med `z.` (`kortlank` och `lasKortlank`).
 Ändra inte formen på länkarna (`lank`, `lasLank`, `kortlank` och `lasKortlank` i `js/minne.js`) utan att gamla länkar fortfarande går att öppna.
 
