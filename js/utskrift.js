@@ -88,7 +88,7 @@ const UTSKRIFT = (() => {
   const krymp = n => { let pt = parseFloat(getComputedStyle(n).fontSize) * .75; while (pt > 6 && (n.scrollHeight > n.clientHeight || n.scrollWidth > n.clientWidth)) n.style.fontSize = (pt -= .5) + 'pt'; };
   const kort = (o, t) => e('div', 'pkort' + (t ? ' begrepp' : ''), e('span', '', KORT.matte(t ? o.t : o.f)));
   /* Flashcards kan ha en bild ovanför texten */
-  const bildkort = (o, t) => { const k = kort(o, t), b = KORT.bild(o, t ? 't' : 'f'); if (b) { const i = e('img'); i.src = b; i.alt = ''; k.classList.add('medbild'); if ((t ? o.t : o.f).trim()) k.prepend(i); else k.replaceChildren(i); } return k; };
+  const bildkort = (o, t) => { const k = kort(o, t), b = KORT.bild(o, t ? 't' : 'f'); if (b) { const i = e('img'); i.src = b; i.alt = ''; k.classList.add('medbild'); if ((t ? o.t : o.f).trim()) k.append(i); else k.replaceChildren(i); } return k; };
   function memory(namn, ord, variant, { facit }) {
     const alla = blanda(ord.flatMap(o => [kort(o, true), kort(o, false)])), rader = [];
     for (let i = 0; i < alla.length; i += 3) rader.push(e('div', 'tre', alla.slice(i, i + 3)));

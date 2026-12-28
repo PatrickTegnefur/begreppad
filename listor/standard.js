@@ -56,29 +56,29 @@ Minne.standardlista({
 Minne.standardlista({
   id: 'geometri-figurer', namn: 'Geometriska figurer', amne: 'Matematik', omrade: 'Geometri', ak: [7],
   ord: [
-    ['kvadrat', { bild: FIGURER.kvadrat }, 'Kvadrat'],
-    ['rektangel', { bild: FIGURER.rektangel }, 'Rektangel'],
-    ['romb', { bild: FIGURER.romb }, 'Romb'],
-    ['parallellogram', { bild: FIGURER.parallellogram }, 'Parallellogram'],
-    ['parallelltrapets', { bild: FIGURER.parallelltrapets }, 'Parallelltrapets'],
-    ['ratvinklig', { bild: FIGURER.ratvinklig }, 'Rätvinklig triangel'],
-    ['likbent', { bild: FIGURER.likbent }, 'Likbent triangel'],
-    ['liksidig', { bild: FIGURER.liksidig }, 'Liksidig triangel'],
-    ['femhorning', { bild: FIGURER.femhorning }, 'Femhörning'],
-    ['sexhorning', { bild: FIGURER.sexhorning }, 'Sexhörning'],
-    ['cirkel', { bild: FIGURER.cirkel }, 'Cirkel']
+    ['kvadrat', { bild: FIGURER.kvadrat, text: 'Vad heter figuren?' }, 'Kvadrat'],
+    ['rektangel', { bild: FIGURER.rektangel, text: 'Vad heter figuren?' }, 'Rektangel'],
+    ['romb', { bild: FIGURER.romb, text: 'Vad heter figuren?' }, 'Romb'],
+    ['parallellogram', { bild: FIGURER.parallellogram, text: 'Vad heter figuren?' }, 'Parallellogram'],
+    ['parallelltrapets', { bild: FIGURER.parallelltrapets, text: 'Vad heter figuren?' }, 'Parallelltrapets'],
+    ['ratvinklig', { bild: FIGURER.ratvinklig, text: 'Vad heter figuren?' }, 'Rätvinklig triangel'],
+    ['likbent', { bild: FIGURER.likbent, text: 'Vad heter figuren?' }, 'Likbent triangel'],
+    ['liksidig', { bild: FIGURER.liksidig, text: 'Vad heter figuren?' }, 'Liksidig triangel'],
+    ['femhorning', { bild: FIGURER.femhorning, text: 'Vad heter figuren?' }, 'Femhörning'],
+    ['sexhorning', { bild: FIGURER.sexhorning, text: 'Vad heter figuren?' }, 'Sexhörning'],
+    ['cirkel', { bild: FIGURER.cirkel, text: 'Vad heter figuren?' }, 'Cirkel']
   ]
 });
 
 Minne.standardlista({
   id: 'geometri-vinklar', namn: 'Vinklar', amne: 'Matematik', omrade: 'Geometri', ak: [7],
   ord: [
-    ['spetsig', { bild: FIGURER.spetsig }, 'Spetsig vinkel'],
-    ['rat', { bild: FIGURER.rat }, 'Rät vinkel'],
-    ['trubbig', { bild: FIGURER.trubbig }, 'Trubbig vinkel'],
-    ['rak', { bild: FIGURER.rak }, 'Rak vinkel'],
-    ['vertikal', { bild: FIGURER.vertikal }, 'Vertikalvinklar'],
-    ['sido', { bild: FIGURER.sido }, 'Sidovinklar']
+    ['spetsig', { bild: FIGURER.spetsig, text: 'Vad kallas en sådan här vinkel?' }, 'Spetsig vinkel'],
+    ['rat', { bild: FIGURER.rat, text: 'Vad kallas en sådan här vinkel?' }, 'Rät vinkel'],
+    ['trubbig', { bild: FIGURER.trubbig, text: 'Vad kallas en sådan här vinkel?' }, 'Trubbig vinkel'],
+    ['rak', { bild: FIGURER.rak, text: 'Vad kallas en sådan här vinkel?' }, 'Rak vinkel'],
+    ['vertikal', { bild: FIGURER.vertikal, text: 'Vad kallas de här vinklarna?' }, 'Vertikalvinklar'],
+    ['sido', { bild: FIGURER.sido, text: 'Vad kallas de här vinklarna?' }, 'Sidovinklar']
   ]
 });
 

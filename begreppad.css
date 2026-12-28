@@ -137,7 +137,7 @@ dialog.bred{width:min(1000px,calc(100% - 32px))}
 .matcha .svarsida p{min-height:9mm;font-size:12pt}
 .pkort{height:40mm;padding:4mm;display:grid;place-items:center;align-content:center;text-align:center;font-size:10.5pt;line-height:1.35;border:.75pt solid #000;margin:0 -.75pt -.75pt 0;overflow-wrap:anywhere;hyphens:auto}
 .pkort.begrepp{font:700 14pt/1.2 var(--font-head)}
-.pkort.medbild{gap:2mm;overflow:hidden}.pkort.medbild img{max-width:100%;max-height:36mm;object-fit:contain}.pkort.medbild img:not(:last-child){max-height:24mm}
+.pkort.medbild{gap:2mm;overflow:hidden}.pkort.medbild img{max-width:100%;max-height:36mm;object-fit:contain}.pkort.medbild img:not(:first-child){max-height:24mm}
 .tre{width:calc(100% - 1.5pt);display:grid;grid-template-columns:repeat(3,1fr)}
 .vik{width:calc(100% - 1.5pt);display:grid;grid-template-columns:1fr 1fr}.vik .pkort{height:46mm}.vik .pkort.begrepp{border-right-style:dashed;font-size:17pt}.vik .pkort:last-child{border-left:0}
 /* Dubbelsidiga kort: rutnätet ligger på exakt samma plats på fram- och baksidan */
