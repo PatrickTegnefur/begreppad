@@ -14,10 +14,15 @@ button.listkort:hover{border-color:var(--accent)}
 .listkort .pt-rad{margin-top:auto}
 .tva{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,330px);align-items:start}
 .tva>*{min-width:0}
-.rad{display:grid;grid-template-columns:28px minmax(0,190px) minmax(0,1fr) 44px;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--border)}
+.rad{display:grid;grid-template-columns:28px minmax(0,230px) minmax(0,1fr) 44px;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--border)}
 .rad.las{grid-template-columns:28px minmax(0,190px) minmax(0,1fr)}
 .rad input[type=checkbox]{width:22px;height:22px;margin:11px 0 0;accent-color:var(--accent)}
 .rad.las input[type=checkbox]{margin-top:2px}
+.kortsida{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px;align-items:start;border-radius:var(--radius-sm)}
+.kortsida.over{outline:2px dashed var(--accent);outline-offset:3px}
+.kortsida .litenknapp{width:36px;color:var(--muted)}
+.kortsida .bilden{grid-column:1/-1;display:flex;align-items:flex-start;margin-top:4px}
+.kortsida .bilden img{max-width:calc(100% - 44px);height:96px;object-fit:contain;border:1px solid var(--border);border-radius:var(--radius-sm);background:#fff}
 .rad .bort{min-width:44px;min-height:44px;border:0;background:none;color:var(--muted);font-size:1.3rem;cursor:pointer}
 .aktiv{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .aktiv button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:10px 6px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:500 .95rem var(--font-body);cursor:pointer}
@@ -131,6 +136,7 @@ dialog.bred{width:min(1000px,calc(100% - 32px))}
 .matcha .svarsida p{min-height:9mm;font-size:12pt}
 .pkort{height:40mm;padding:4mm;display:grid;place-items:center;align-content:center;text-align:center;font-size:10.5pt;line-height:1.35;border:.75pt solid #000;margin:0 -.75pt -.75pt 0;overflow-wrap:anywhere;hyphens:auto}
 .pkort.begrepp{font:700 14pt/1.2 var(--font-head)}
+.pkort.medbild{gap:2mm;overflow:hidden}.pkort.medbild img{max-width:100%;max-height:36mm;object-fit:contain}.pkort.medbild img:not(:last-child){max-height:24mm}
 .tre{width:calc(100% - 1.5pt);display:grid;grid-template-columns:repeat(3,1fr)}
 .vik{width:calc(100% - 1.5pt);display:grid;grid-template-columns:1fr 1fr}.vik .pkort{height:46mm}.vik .pkort.begrepp{border-right-style:dashed;font-size:17pt}.vik .pkort:last-child{border-left:0}
 /* Dubbelsidiga kort: rutnätet ligger på exakt samma plats på fram- och baksidan */

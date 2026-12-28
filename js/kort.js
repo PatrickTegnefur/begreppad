@@ -3,6 +3,7 @@
    Ändrar du något här eller i kort.css: kör bygg/filmall.py, så att html-filerna får samma ändring.
 
    Ett kort:      { id, t: begrepp eller fråga (framsidan), f: förklaring eller svar (baksidan), lek }
+                  tb och fb är bilden på fram- och baksidan (data:image/...), om det finns någon
    En kortlek:    { namn, ak: [7], kort: [...] }
    Ett område:    { namn, ak: [7], lekar: [kortlek, ...] } */
 const KORT = (() => {
@@ -18,6 +19,13 @@ const KORT = (() => {
   /* Text där 3/4 blir ett stående bråk */
   const matte = t => String(t).split(/((?<![\d/])\d+\/\d+(?![\d/]))/).map((d, i) => { if (i % 2 === 0) return d; const [a, b] = d.split('/'); return el('span', { className: 'pt-brak' }, el('span', {}, a), el('span', {}, b)); });
   const text = t => el('span', { className: 'fc-text' + (t.length > 60 ? ' fc-text--lang' : '') }, matte(t));
+  /* En sida av kortet, del är 't' eller 'f'. Bild, text eller båda. */
+  const bild = (k, del) => /^data:image\//.test(k[del + 'b'] || '') ? k[del + 'b'] : '';
+  const fylld = (k, del) => !!(k[del].trim() || bild(k, del));
+  const bildtagg = (k, del, slag) => el('img', { className: slag, src: bild(k, del), alt: k[del].trim() ? '' : 'Bild', decoding: 'sync', draggable: false });
+  const sida = (k, del) => bild(k, del) ? el('span', { className: 'fc-medbild' }, bildtagg(k, del, 'fc-bild'), k[del].trim() ? text(k[del]) : null) : text(k[del]);
+  /* Samma sak i listor, med en liten bild */
+  const iLista = (k, del) => bild(k, del) ? [bildtagg(k, del, 'fc-minibild'), ...matte(k[del])] : matte(k[del]);
   const stilla = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const antal = n => n + ' kort';
   /* Tangenter gäller så länge övningen syns, men inte när någon skriver i ett fält */
@@ -89,7 +97,7 @@ const KORT = (() => {
     kortet.onpointermove = e => { if (e.pointerType !== 'mouse' || stilla()) return; const r = kortet.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; inre.style.rotate = `${(-y).toFixed(3)} ${x.toFixed(3)} 0 ${(Math.hypot(x, y) * 11).toFixed(1)}deg`; };
     kortet.onpointerleave = () => { inre.style.rotate = ''; };
 
-    const etikett = () => kortet.setAttribute('aria-label', (vand ? 'Baksidan: ' : 'Framsidan: ') + (vand ? bak : fram).textContent);
+    const etikett = () => kortet.setAttribute('aria-label', (vand ? 'Baksidan: ' : 'Framsidan: ') + ((vand ? bak : fram).textContent || 'bild'));
     const knappar = () => { rad.replaceChildren(...(sedd ? skatta : [visa])); tips.textContent = sedd ? 'Vänster- och högerpil väljer, mellanslag vänder' : 'Mellanslag vänder kortet'; };
     function vandKort(e) {
       vand = !vand; sedd = true; kortet.classList.toggle('fc-vand', vand);
@@ -101,7 +109,7 @@ const KORT = (() => {
       if (i >= ko.length) return slut();
       const k = ko[i]; vand = sedd = false; stoppa();
       kortet.classList.add('fc-direkt'); kortet.classList.remove('fc-vand');
-      fram.replaceChildren(text(bakForst ? k.f : k.t)); bak.replaceChildren(text(bakForst ? k.t : k.f));
+      fram.replaceChildren(sida(k, bakForst ? 'f' : 't')); bak.replaceChildren(sida(k, bakForst ? 't' : 'f'));
       void kortet.offsetWidth; kortet.classList.remove('fc-direkt');
       lager.replaceChildren(...Array.from({ length: Math.min(5, ko.length - i - 1) }, () => el('i')));
       rutor[i].className = 'nu'; etikett(); knappar(); kortet.focus({ preventScroll: true });
@@ -125,7 +133,7 @@ const KORT = (() => {
       ruta.replaceChildren(el('div', { className: 'fc-klart' }, el('div', { className: 'fc-segment' }, rutor),
         el('h2', {}, ova.length ? kan.length + ' av ' + ko.length + ' kan du redan' : ko.length === 1 ? 'Du kan kortet!' : 'Du kan alla ' + ko.length + ' kort!'),
         el('p', {}, ova.length ? 'Ta de andra en gång till innan du slutar. De kommer också tillbaka nästa gång du övar.' : 'De kommer tillbaka om några dagar, så att du minns dem länge.'),
-        ova.length ? el('ul', { className: 'fc-kvar' }, ova.map(k => el('li', {}, el('span', {}, matte(k.t)), el('span', {}, matte(k.f))))) : null,
+        ova.length ? el('ul', { className: 'fc-kvar' }, ova.map(k => el('li', {}, el('span', {}, iLista(k, 't')), el('span', {}, iLista(k, 'f'))))) : null,
         el('div', { className: 'pt-knapprad' }, igen, klar ? knapp('Klar', klar, igen ? SEK : '') : knapp('En omgång till', () => ovaKort(ruta, kort, m, klar), igen ? SEK : ''))));
       ruta.querySelector('.pt-knapp').focus({ preventScroll: true });
     }
@@ -139,8 +147,10 @@ const KORT = (() => {
   }
 
   /* ---------- Lär: flerval först, sedan skriva svaret ---------- */
-  /* En fråga ("?" eller "=") svaras med baksidan. För begrepp svarar eleven med det kortare, alltså begreppet. */
-  const fragaSvar = k => /[?=]\s*$/.test(k.t) || k.t.length > k.f.length ? { q: k.t, a: k.f } : { q: k.f, a: k.t };
+  /* Vilken sida är frågan och vilken är svaret? En fråga ("?" eller "=") svaras med baksidan. För begrepp svarar eleven med det kortare, alltså begreppet.
+     Har bara en sida text är den svaret, för en bild går inte att skriva. */
+  const fragaSvar = k => { const t = k.t.trim(), f = k.f.trim(); return !f && t && !/[?=]$/.test(t) || f && t && !/[?=]$/.test(t) && t.length <= f.length ? { q: 'f', a: 't' } : { q: 't', a: 'f' }; };
+  const innehall = (k, del) => k[del].trim() || bild(k, del);
   const arLangt = t => t.trim().split(/\s+/).length > 3;   // längre svar går inte att rätta automatiskt
   const rensa = t => t.toLowerCase().replace(/−/g, '-').replace(/[.!?()"”]+(?=\s|$)|["“”()]/g, '').replace(/\s+/g, ' ').trim();
   function ovaLar(ruta, kort, m, klar) {
@@ -154,23 +164,25 @@ const KORT = (() => {
     }
     function nasta() {
       if (!ko.length) return slut();
-      const o = ko.shift(), { q, a } = fragaSvar(o.k), svar = el('div', {}), fb = el('div', { className: 'pt-feedback', role: 'status' }), rad = el('div', { className: 'fc-rad' });
+      const o = ko.shift(), { q, a: sidan } = fragaSvar(o.k), a = innehall(o.k, sidan), baraBild = !o.k[sidan].trim(), svar = el('div', {}), fb = el('div', { className: 'pt-feedback', role: 'status' }), rad = el('div', { className: 'fc-rad' });
       const vidare = () => { const b = knapp('Nästa', nasta); rad.replaceChildren(b); b.focus({ preventScroll: true }); };
       const saga = (ok, ...t) => { fb.className = 'pt-feedback ' + (ok ? 'ar-ratt' : 'ar-fel'); fb.replaceChildren(el('span', {}, ...t)); };
       if (o.steg === 1) {
-        const andra = blanda([...new Set(kort.filter(x => x.lek === o.k.lek).map(x => fragaSvar(x).a))].filter(x => x !== a)).slice(0, 3); let vald = false;   // fel svar tas från samma kortlek
+        const alla = new Map(kort.filter(x => x.lek === o.k.lek).map(x => { const del = fragaSvar(x).a; return [innehall(x, del), { x, del }]; })); alla.delete(a);
+        const somSvaret = ([, { x, del }]) => !x[del].trim() === baraBild, fel = blanda([...alla]);   // helst bilder bland bilder och text bland text
+        const andra = [...fel.filter(somSvaret), ...fel.filter(x => !somSvaret(x))].slice(0, 3); let vald = false;   // fel svar tas från samma kortlek
         svar.className = 'fc-flerval';
-        const alt = blanda([a, ...andra]).map(t => ({ t, b: el('button', { type: 'button', className: 'fc-alt', onclick: () => {
+        const alt = blanda([[a, { x: o.k, del: sidan }], ...andra]).map(([t, { x, del }]) => ({ t, b: el('button', { type: 'button', className: 'fc-alt', onclick: () => {
           if (vald) return; vald = true; const ok = t === a;
           alt.forEach(x => { if (x.t === a) x.b.classList.add('fc-ratt'); else if (x.t === t) x.b.classList.add('fc-fel'); });
           saga(ok, ok ? 'Rätt!' : 'Inte riktigt. Kortet kommer snart igen.'); resultat(o, ok); vidare();
-        } }, matte(t)) }));
+        } }, x[del].trim() ? matte(t) : bildtagg(x, del, 'fc-bild')) }));
         svar.append(...alt.map(x => x.b));
-      } else if (arLangt(a)) {
-        const t = el('textarea', { id: 'fc-svar', className: 'fc-falt', rows: 4, placeholder: 'Skriv med egna ord' });
+      } else if (baraBild || arLangt(a)) {
+        const t = el('textarea', { id: 'fc-svar', className: 'fc-falt', rows: 4, placeholder: baraBild ? 'Beskriv bilden med ord' : 'Skriv med egna ord' });
         svar.append(el('label', { className: 'pt-etikett', htmlFor: 'fc-svar' }, 'Ditt svar'), t);
         rad.append(knapp('Jämför med svaret', () => {
-          t.readOnly = true; svar.append(el('div', { className: 'fc-facit' }, el('b', {}, 'Svaret på kortet'), el('p', {}, matte(a))));
+          t.readOnly = true; svar.append(el('div', { className: 'fc-facit' }, el('b', {}, 'Svaret på kortet'), el('p', {}, bild(o.k, sidan) ? bildtagg(o.k, sidan, 'fc-bild') : null, matte(o.k[sidan]))));
           const val = ok => { resultat(o, ok); nasta(); }; rad.replaceChildren(knapp('Kan inte än', () => val(false), 'fc-val fc-val--ova'), knapp('Kan', () => val(true), 'fc-val fc-val--kan'));
         }));
       } else {
@@ -185,7 +197,7 @@ const KORT = (() => {
         falt.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); kolla(); } };
         svar.append(el('label', { className: 'pt-etikett', htmlFor: 'fc-svar' }, 'Skriv svaret'), el('div', { className: 'fc-skriv' }, falt, knapp('Svara', kolla)));
       }
-      ruta.replaceChildren(segment, el('section', { className: 'pt-kort' }, el('div', { className: 'fc-fraga' }, text(q)), svar, fb), rad);
+      ruta.replaceChildren(segment, el('section', { className: 'pt-kort' }, el('div', { className: 'fc-fraga' }, sida(o.k, q)), svar, fb), rad);
       const falt = svar.querySelector('input, textarea'); if (falt) falt.focus({ preventScroll: true });
     }
     function slut() {
@@ -197,9 +209,10 @@ const KORT = (() => {
   }
 
   /* ---------- Tavlan: ett stort kort i taget, utan skattning ---------- */
+  const tavelsida = (k, del) => bild(k, del) ? [bildtagg(k, del, 'fc-bild'), ...matte(k[del])] : matte(k[del]);
   function tavla(ruta, kort) {
     let ko = [...kort], i = 0, visas = false; const stort = el('button', { type: 'button', className: 'fc-tavla', onclick: () => { if (visas) ga(1); else { visas = true; rita(); } } }), nr = el('span', { className: 'pt-num' });
-    const rita = () => { const k = ko[i]; nr.textContent = i + 1 + ' av ' + ko.length; stort.replaceChildren(el('span', { className: 'fc-tavla__fraga' }, matte(k.t)), el('span', { className: 'fc-tavla__svar' + (visas ? '' : ' fc-dold') }, matte(k.f))); };
+    const rita = () => { const k = ko[i]; nr.textContent = i + 1 + ' av ' + ko.length; stort.replaceChildren(el('span', { className: 'fc-tavla__fraga' }, tavelsida(k, 't')), el('span', { className: 'fc-tavla__svar' + (visas ? '' : ' fc-dold') }, tavelsida(k, 'f'))); };
     const ga = n => { i = (i + n + ko.length) % ko.length; visas = false; rita(); };
     tangenter(stort, e => { if (e.key === 'ArrowRight') ga(1); if (e.key === 'ArrowLeft') ga(-1); });
     ruta.replaceChildren(stort, el('div', { className: 'fc-rad' }, knapp('Föregående', () => ga(-1), SEK), nr, knapp('Nästa', () => ga(1), SEK), knapp('Blanda', () => { ko = blanda(ko); i = 0; visas = false; rita(); }, DIS)));
@@ -211,7 +224,7 @@ const KORT = (() => {
   function bunt(kort, ak) {
     const n = Math.max(3, Math.min(14, kort.length));
     return el('div', { className: 'fc-bunt', 'aria-hidden': 'true', style: '--farg:' + farg(ak) }, el('div', { className: 'fc-bunt__in' }, Array.from({ length: n }, (_, i) =>
-      el('div', { className: 'fc-blad', style: 'transform:translateZ(' + i * 5 + 'px) rotate(' + (i < n - 1 ? [0, .7, -.6, .4, -.9][i % 5] : 0) + 'deg)' }, i === n - 1 && kort[0] ? el('span', {}, matte(kort[0].t)) : null))));
+      el('div', { className: 'fc-blad', style: 'transform:translateZ(' + i * 5 + 'px) rotate(' + (i < n - 1 ? [0, .7, -.6, .4, -.9][i % 5] : 0) + 'deg)' }, i === n - 1 && kort[0] ? (bild(kort[0], 't') ? bildtagg(kort[0], 't', 'fc-bild') : el('span', {}, matte(kort[0].t))) : null))));
   }
   const huvud = (namn, ak, info, kort) => el('div', { className: 'fc-huvud' }, bunt(kort, ak), el('div', {}, ak && ak.length ? el('span', { className: 'pt-badge' + (ak.length === 1 ? ' ak' + ak[0] : '') }, 'Åk ' + ak.join(', ')) : null, el('h2', {}, namn), el('p', { className: 'pt-muted' }, info)));
   /* Knapparna Kort och Lär. vid('flashcards') eller vid('lar') */
@@ -241,7 +254,7 @@ const KORT = (() => {
     rita(); return rita;
   }
   const kortlista = (kort, m) => el('section', { className: 'pt-kort fc-alla' }, el('div', { className: 'fc-listhuvud' }, el('h3', {}, 'Alla kort'), el('span', { className: 'pt-muted' }, 'Du kan ' + kort.filter(k => m.kan(k)).length + ' av ' + kort.length)),
-    el('ul', {}, kort.map(k => el('li', {}, el('span', { className: 'fc-bock' + (m.kan(k) ? ' ja' : ''), role: 'img', 'aria-label': m.kan(k) ? 'Kan' : 'Inte klar' }, m.kan(k) ? '✓' : ''), el('b', {}, matte(k.t)), el('span', {}, matte(k.f))))));
+    el('ul', {}, kort.map(k => el('li', {}, el('span', { className: 'fc-bock' + (m.kan(k) ? ' ja' : ''), role: 'img', 'aria-label': m.kan(k) ? 'Kan' : 'Inte klar' }, m.kan(k) ? '✓' : ''), el('b', {}, iLista(k, 't')), el('span', {}, iLista(k, 'f'))))));
 
-  return { minne, ovaKort, ovaLar, tavla, elevsida, huvud, satten, lekkort, matte };
+  return { minne, ovaKort, ovaLar, tavla, elevsida, huvud, satten, lekkort, matte, bild, fylld, iLista };
 })();

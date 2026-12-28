@@ -1,31 +1,79 @@
 /* Begreppslistorna: läsa, spara, öppna fil och hämta gamla listor.
    Det här är det enda stället som rör webbläsarens minne. Inget skickas någonsin härifrån.
 
-   En lista: { id, namn, amne, omrade, ak: [7, 8], ord: [{ id, t: begrepp eller fråga, f: förklaring eller svar }] }
+   En lista: { id, namn, amne, omrade, ak: [7, 8], ord: [{ id, t: begrepp eller fråga, f: förklaring eller svar, tb: bild till t, fb: bild till f }] }
    Varje begrepp har ett fast id. Elevens självskattning ska följa med även om förklaringen ändras. */
 const Minne = (() => {
   const NYCKEL = 'begreppad-listor', SPARAD = 'begreppad-senast-till-fil', GAMLA = 'pt-korsord-amnesbanker';
   const nyttId = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const text = v => typeof v === 'string' || typeof v === 'number' ? String(v).trim() : '';
 
+  /* ---------- Bilder ----------
+     localStorage rymmer bara några MB. Därför ligger bilderna i IndexedDB, webbläsarens större minne, och listan har bara bildens nummer (b-...).
+     I resten av programmet syns inga nummer: där är tb och fb själva bilden som text (data:image/...). */
+  const ARBILD = /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/, ARNUMMER = /^b-\w+$/;
+  const bilder = new Map(), nummer = new Map();   // nummer till bild, och bild till nummer
+  function bildnummer(b) {
+    if (!nummer.has(b)) {   // samma bild får samma nummer, så att den bara sparas en gång
+      let x = 0xdeadbeef, y = 0x41c6ce57; for (let i = 0; i < b.length; i++) { const c = b.charCodeAt(i); x = Math.imul(x ^ c, 2654435761); y = Math.imul(y ^ c, 1597334677); }
+      nummer.set(b, 'b-' + (x >>> 0).toString(36) + (y >>> 0).toString(36) + b.length.toString(36));
+    }
+    return nummer.get(b);
+  }
+  const lofte = f => new Promise((ja, nej) => { f.onsuccess = () => ja(f.result); f.onerror = f.onblocked = () => nej(f.error); });
+  let databas;
+  const oppna = () => databas = databas || (async () => { const f = indexedDB.open('begreppad-bilder', 1); f.onupgradeneeded = () => f.result.createObjectStore('bilder'); return lofte(f); })();
+  const lada = async lage => (await oppna()).transaction('bilder', lage).objectStore('bilder');
+  /* Sparar bilder. Listan får peka på dem först när det här är klart. Ger false om webbläsaren inte kunde spara. */
+  async function sparaBilder(nya) {
+    try {
+      const l = await lada('readwrite'), klar = new Promise((ja, nej) => { l.transaction.oncomplete = ja; l.transaction.onabort = l.transaction.onerror = () => nej(l.transaction.error); });
+      nya.forEach(b => l.put({ b, tid: Date.now() }, bildnummer(b)));
+      await klar; nya.forEach(b => bilder.set(bildnummer(b), b)); return true;
+    } catch (e) { return false; }
+  }
+  const allaKort = () => mina.flatMap(l => l.ord), iListor = listor => [...new Set(listor.flatMap(l => l.ord).flatMap(o => [o.tb, o.fb]).filter(b => ARBILD.test(b || '')))];
+  /* Byter nummer mot bilder. Hittas en bild inte får numret ligga kvar, ifall den går att läsa nästa gång. */
+  async function hamtaBilder() {
+    const saknas = [...new Set(allaKort().flatMap(o => [o.tb, o.fb]).filter(b => ARNUMMER.test(b || '')))];
+    if (!saknas.length) return;
+    try {
+      const l = await lada('readonly');
+      await Promise.all(saknas.map(async n => { const p = await lofte(l.get(n)); if (p && ARBILD.test(p.b)) { bilder.set(n, p.b); nummer.set(p.b, n); } }));
+    } catch (e) { return; }
+    for (const o of allaKort()) for (const d of ['tb', 'fb']) if (bilder.has(o[d])) o[d] = bilder.get(o[d]);
+  }
+  /* Tar bort bilder som ingen lista använder. Nya bilder lämnas, de kan höra till en annan flik. */
+  async function stadaBilder() {
+    try {
+      if (!(await indexedDB.databases()).some(d => d.name === 'begreppad-bilder')) return;
+      const l = await lada('readwrite'), anvands = new Set(las().flatMap(x => x.ord).flatMap(o => [o.tb, o.fb]));
+      const f = l.openCursor(); f.onsuccess = () => { const c = f.result; if (!c) return; if (!anvands.has(c.key) && Date.now() - c.value.tid > 864e5) c.delete(); c.continue(); };
+    } catch (e) { /* nästa gång */ }
+  }
+
   /* Gör om okänt innehåll till en säker lista med rätt form. nyaId = true när listan är en kopia. */
-  function stada(l, nyaId) {
+  function stada(l, nyaId, egen) {
     if (!l || !Array.isArray(l.ord)) return null;
     const id = v => !nyaId && /^[\w-]+$/.test(text(v)) ? text(v) : nyttId();
     return {
       id: id(l.id), namn: text(l.namn), amne: text(l.amne), omrade: text(l.omrade),
       ak: [7, 8, 9].filter(a => Array.isArray(l.ak) && l.ak.map(Number).includes(a)),
-      ord: l.ord.filter(Boolean).map(o => ({ id: id(o.id), t: text(o.t), f: text(o.f) }))
+      ord: l.ord.filter(Boolean).map(o => {
+        const k = { id: id(o.id), t: text(o.t), f: text(o.f) };
+        for (const d of ['tb', 'fb']) if (ARBILD.test(text(o[d])) || (egen && ARNUMMER.test(text(o[d])))) k[d] = text(o[d]);
+        return k;
+      })
     };
   }
 
   /* ---------- Egna listor ---------- */
   function las() {
-    try { return (JSON.parse(localStorage.getItem(NYCKEL)) || []).map(l => stada(l)).filter(Boolean); } catch (e) { return []; }
+    try { return (JSON.parse(localStorage.getItem(NYCKEL)) || []).map(l => stada(l, false, true)).filter(Boolean); } catch (e) { return []; }
   }
   let mina = las();
   function spara() {
-    try { localStorage.setItem(NYCKEL, JSON.stringify(mina)); return true; } catch (e) { return false; }
+    try { localStorage.setItem(NYCKEL, JSON.stringify(mina, (k, v) => (k === 'tb' || k === 'fb') && ARBILD.test(v) ? bildnummer(v) : v)); return true; } catch (e) { return false; }
   }
 
   /* ---------- Standardlistor (listor/standard.js) ---------- */
@@ -46,7 +94,8 @@ const Minne = (() => {
   }
 
   /* ---------- Fil ---------- */
-  const utanTomma = l => ({ ...l, ord: l.ord.filter(o => o.t || o.f) });
+  const finns = o => o.t || o.f || o.tb || o.fb;
+  const utanTomma = l => ({ ...l, ord: l.ord.filter(finns).map(o => ({ ...o, tb: ARBILD.test(o.tb) ? o.tb : undefined, fb: ARBILD.test(o.fb) ? o.fb : undefined })) });
   const filtext = listor => JSON.stringify({ typ: 'begreppslistor', version: 1, listor: listor.map(utanTomma) }, null, 2);
 
   /* Gamla korsordets format, både i webbläsaren och i dess säkerhetskopior */
@@ -69,11 +118,13 @@ const Minne = (() => {
   }
 
   /* Lägger till listor utan att skriva över. En lista som redan finns med samma innehåll hoppas över. */
-  const innehall = l => JSON.stringify([l.namn, l.amne, l.omrade, l.ak, l.ord.filter(o => o.t || o.f).map(o => [o.t, o.f])]);
-  function laggTill(listor) {
-    const finns = new Set(mina.map(innehall)), nya = listor.filter(l => !finns.has(innehall(l)) && finns.add(innehall(l)));
+  const innehall = l => JSON.stringify([l.namn, l.amne, l.omrade, l.ak, l.ord.filter(finns).map(o => [o.t, o.f, ...[o.tb, o.fb].map(b => ARBILD.test(b || '') ? bildnummer(b) : b || '')])]);
+  async function laggTill(listor) {
+    const redan = new Set(mina.map(innehall)), nya = listor.filter(l => !redan.has(innehall(l)) && redan.add(innehall(l))), b = iListor(nya);
+    const utanBilder = b.length > 0 && !await sparaBilder(b);
+    if (utanBilder) nya.forEach(l => l.ord.forEach(o => { delete o.tb; delete o.fb; }));
     mina.push(...nya); spara();
-    return { nya: nya.length, fanns: listor.length - nya.length };
+    return { nya: nya.length, fanns: listor.length - nya.length, utanBilder };
   }
 
   /* ---------- Elevlänk ----------
@@ -131,11 +182,12 @@ const Minne = (() => {
     lank, lasLank, kortlank, lasKortlank, elevminne, omraden, omradesId,
     nyttId, spara, standard, standardlista, filtext, tolka, laggTill, gamla,
     get mina() { return mina; },
-    lasOm() { mina = las(); },
+    async lasOm() { mina = las(); await hamtaBilder(); },
+    hamtaBilder, stadaBilder, sparaBilder,
     hitta: id => mina.find(l => l.id === id) || standard.find(l => l.id === id) || omraden().find(o => o.id === id),
     arEgen: l => mina.includes(l),
     ny(som = { ak: [] }) { const l = { id: nyttId(), namn: '', amne: '', omrade: '', ...som, ord: [{ id: nyttId(), t: '', f: '' }] }; mina.push(l); spara(); return l; },
-    kopiera(l) { const k = stada({ ...l, namn: l.namn + ' (kopia)' }, true); mina.push(k); spara(); return k; },
+    kopiera(l) { const k = stada({ ...l, namn: l.namn + ' (kopia)' }, true, true); mina.push(k); spara(); return k; },
     /* Tar bort och ger tillbaka en funktion som ångrar */
     taBort(l) { const i = mina.indexOf(l); mina.splice(i, 1); spara(); return () => { mina.splice(i, 0, l); spara(); }; },
     get senastTillFil() { try { return localStorage.getItem(SPARAD); } catch (e) { return null; } },
