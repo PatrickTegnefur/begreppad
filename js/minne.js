@@ -11,7 +11,7 @@ const Minne = (() => {
   /* ---------- Bilder ----------
      localStorage rymmer bara några MB. Därför ligger bilderna i IndexedDB, webbläsarens större minne, och listan har bara bildens nummer (b-...).
      I resten av programmet syns inga nummer: där är tb och fb själva bilden som text (data:image/...). */
-  const ARBILD = /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/, ARNUMMER = /^b-\w+$/;
+  const ARBILD = /^data:image\/(?:png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/, ARNUMMER = /^b-\w+$/;
   const bilder = new Map(), nummer = new Map();   // nummer till bild, och bild till nummer
   function bildnummer(b) {
     if (!nummer.has(b)) {   // samma bild får samma nummer, så att den bara sparas en gång
@@ -79,7 +79,11 @@ const Minne = (() => {
   /* ---------- Standardlistor (listor/standard.js) ---------- */
   const standard = [];
   function standardlista({ id, namn, amne, omrade = '', ak, ord }) {
-    standard.push({ id, namn, amne, omrade, ak, ord: ord.map(([kort, t, f]) => ({ id: id + '-' + kort, t, f })) });
+    standard.push({ id, namn, amne, omrade, ak, ord: ord.map(([kort, ...sidor]) => {
+      const o = { id: id + '-' + kort };
+      ['t', 'f'].forEach((d, i) => { const s = sidor[i]; if (s.bild) { o[d] = s.text || ''; o[d + 'b'] = s.bild; } else o[d] = s; });
+      return o;
+    }) });
   }
 
   /* ---------- Arbetsområden ----------
@@ -187,7 +191,7 @@ const Minne = (() => {
     hitta: id => mina.find(l => l.id === id) || standard.find(l => l.id === id) || omraden().find(o => o.id === id),
     arEgen: l => mina.includes(l),
     ny(som = { ak: [] }) { const l = { id: nyttId(), namn: '', amne: '', omrade: '', ...som, ord: [{ id: nyttId(), t: '', f: '' }] }; mina.push(l); spara(); return l; },
-    kopiera(l) { const k = stada({ ...l, namn: l.namn + ' (kopia)' }, true, true); mina.push(k); spara(); return k; },
+    async kopiera(l) { const k = stada({ ...l, namn: l.namn + ' (kopia)' }, true, true), b = iListor([k]); if (b.length) await sparaBilder(b); mina.push(k); spara(); return k; },
     /* Tar bort och ger tillbaka en funktion som ångrar */
     taBort(l) { const i = mina.indexOf(l); mina.splice(i, 1); spara(); return () => { mina.splice(i, 0, l); spara(); }; },
     get senastTillFil() { try { return localStorage.getItem(SPARAD); } catch (e) { return null; } },

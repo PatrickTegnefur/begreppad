@@ -8,6 +8,8 @@
    omrade (arbetsområde) är valfritt. Listor med samma ämne och arbetsområde samlas och kan övas och delas tillsammans.
    Frågor och svar går lika bra som begrepp. Bråk skrivs 3/4 och visas som stående bråk.
 
+   En bild från listor/figurer.js skrivs { bild: FIGURER.kvadrat }, eller med text till: { bild: FIGURER.kvadrat, text: 'Vad heter figuren?' }.
+
    Viktigt om id: listans id och begreppets kort-id ska aldrig ändras när de väl används.
    Elevernas självskattning hör ihop med dem. Begreppet och förklaringen får du ändra hur du vill.
    Använd bara a-z, siffror och bindestreck i id. */
@@ -48,6 +50,35 @@ Minne.standardlista({
     ['addera', 'Hur gör du när du adderar två bråk med olika nämnare?', 'Skriv om bråken så att de får samma nämnare och addera sedan täljarna.'],
     ['p20', 'Hur räknar du ut 20 % av ett tal?', 'Ta en tiondel av talet, det är 10 %, och dubbla det.'],
     ['lika', 'Varför är 2/4 lika mycket som 1/2?', 'Täljaren och nämnaren har delats med samma tal, så värdet är oförändrat.']
+  ]
+});
+
+Minne.standardlista({
+  id: 'geometri-figurer', namn: 'Geometriska figurer', amne: 'Matematik', omrade: 'Geometri', ak: [7],
+  ord: [
+    ['kvadrat', { bild: FIGURER.kvadrat }, 'Kvadrat'],
+    ['rektangel', { bild: FIGURER.rektangel }, 'Rektangel'],
+    ['romb', { bild: FIGURER.romb }, 'Romb'],
+    ['parallellogram', { bild: FIGURER.parallellogram }, 'Parallellogram'],
+    ['parallelltrapets', { bild: FIGURER.parallelltrapets }, 'Parallelltrapets'],
+    ['ratvinklig', { bild: FIGURER.ratvinklig }, 'Rätvinklig triangel'],
+    ['likbent', { bild: FIGURER.likbent }, 'Likbent triangel'],
+    ['liksidig', { bild: FIGURER.liksidig }, 'Liksidig triangel'],
+    ['femhorning', { bild: FIGURER.femhorning }, 'Femhörning'],
+    ['sexhorning', { bild: FIGURER.sexhorning }, 'Sexhörning'],
+    ['cirkel', { bild: FIGURER.cirkel }, 'Cirkel']
+  ]
+});
+
+Minne.standardlista({
+  id: 'geometri-vinklar', namn: 'Vinklar', amne: 'Matematik', omrade: 'Geometri', ak: [7],
+  ord: [
+    ['spetsig', { bild: FIGURER.spetsig }, 'Spetsig vinkel'],
+    ['rat', { bild: FIGURER.rat }, 'Rät vinkel'],
+    ['trubbig', { bild: FIGURER.trubbig }, 'Trubbig vinkel'],
+    ['rak', { bild: FIGURER.rak }, 'Rak vinkel'],
+    ['vertikal', { bild: FIGURER.vertikal }, 'Vertikalvinklar'],
+    ['sido', { bild: FIGURER.sido }, 'Sidovinklar']
   ]
 });
 

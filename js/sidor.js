@@ -60,7 +60,7 @@ async function laddaNer(data, namn, andelse, type) {
 }
 /* Flashcards som en html-fil: fungerar utan nät och utan den här sidan. Mallen är stor och hämtas först när den behövs. */
 async function kortfil(paket) {
-  if (!window.FILMALL) try { await new Promise((ja, nej) => document.head.append(el('script', { src: 'js/filmall.js?v=7', onload: ja, onerror: nej }))); } catch (e) { return sag('Filen kunde inte göras. Kontrollera nätet och prova igen.'); }
+  if (!window.FILMALL) try { await new Promise((ja, nej) => document.head.append(el('script', { src: 'js/filmall.js?v=8', onload: ja, onerror: nej }))); } catch (e) { return sag('Filen kunde inte göras. Kontrollera nätet och prova igen.'); }
   const data = JSON.stringify(paket).replace(/</g, '\\u003c');   // så att text på ett kort aldrig kan avsluta skriptet i filen
   if (await laddaNer(FILMALL.replace('"KORTLEKARNA"', () => data), paket.namn, 'html', 'text/html')) sag('Filen är sparad. Dela den med eleverna, till exempel i Teams.');
 }
@@ -94,7 +94,8 @@ function listkort(l) {
   const ord = l.ord.filter(o => o.t || KORT.bild(o, 't'));
   return el('button', { className: 'pt-kort listkort', type: 'button', onclick: () => ga('lista', l) },
     el('b', {}, l.namn || 'Utan namn'),
-    el('span', { className: 'ord' }, ord.slice(0, 4).flatMap((o, i) => [i ? ', ' : '', ...(o.t ? KORT.matte(o.t) : ['bild'])]), ord.length > 4 ? ' …' : ''),
+    ord.slice(0, 4).every(o => !o.t) && ord.length ? el('span', { className: 'smabilder' }, ord.slice(0, 4).flatMap(o => KORT.iLista(o, 't')))   // bara bilder: visa dem
+      : el('span', { className: 'ord' }, ord.slice(0, 4).flatMap((o, i) => [i ? ', ' : '', ...(o.t ? KORT.matte(o.t) : ['bild'])]), ord.length > 4 ? ' …' : ''),
     el('span', { className: 'pt-rad' }, marken(l), el('span', { className: 'liten' }, ord.length + ' kort')));
 }
 function sidaListor() {
@@ -178,7 +179,7 @@ function sidaLista(l) {
       el('section', { className: 'pt-kort' }, huvud, antal, rader,
         el('div', { className: 'pt-knapprad' }, min
           ? [knapp('Lägg till en rad', nyRad), knapp('Klistra in', () => klistraIn(nya => { l.ord = l.ord.filter(o => o.t || o.f || o.tb || o.fb).concat(nya.map(k => ({ id: Minne.nyttId(), ...k }))); spara(); rita(); sag(antalText(nya.length, 'rad', 'rader') + ' lades till.'); }), SEK)]
-          : knapp('Kopiera till mina listor', () => { ga('lista', Minne.kopiera(l)); sag('Kopian ligger bland dina listor och går att ändra.'); }, SEK))),
+          : knapp('Kopiera till mina listor', async () => { ga('lista', await Minne.kopiera(l)); sag('Kopian ligger bland dina listor och går att ändra.'); }, SEK))),
       el('aside', { className: 'sida' },
         el('div', { className: 'pt-kort' }, el('h3', {}, 'Gör en övning'), ovningar),
         el('div', { className: 'pt-kort' }, el('h3', {}, 'Dela listan med en kollega'), el('p', { className: 'liten' }, 'Kollegan väljer Öppna fil i begreppAD och får en egen kopia.'), knapp('Spara listan till fil', () => tillFil([l], l.namn), SEK),
@@ -297,7 +298,7 @@ function kortelev(paket) {
 
 /* ---------- Ett arbetsområde ---------- */
 function sidaOmrade(o) {
-  const lekar = o.lekar.filter(l => anvandbara(l).length), kort = lekar.flatMap(anvandbara);
+  const lekar = o.lekar.filter(l => anvandbara(l).length), kort = lekar.flatMap(l => anvandbara(l));
   app.replaceChildren(el('p', {}, el('a', { href: '#listor' }, '← Alla listor')),
     el('div', { className: 'tva' }, el('div', {},
       KORT.huvud(o.namn, o.ak, [o.amne, o.lekar.length + ' listor', kort.length + ' kort'].filter(Boolean).join(', '), kort),

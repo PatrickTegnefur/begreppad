@@ -7,6 +7,7 @@ Sidan finns på https://patricktegnefur.github.io/begreppad/
 | Fil | Innehåll |
 |---|---|
 | `listor/standard.js` | Standardlistorna som alla ser. Här fyller du på med begrepp |
+| `listor/figurer.js` | Figurerna som standardlistorna använder |
 | `js/minne.js` | Sparar egna listor, läser och skriver filer, hämtar listor från gamla korsordet |
 | `js/bilder.js` | Förminskar bilder innan de sparas på ett kort |
 | `js/inklistring.js` | Gör om text från Word, pdf, Excel och OneNote till kort |
@@ -30,7 +31,7 @@ Läraren klistrar in, drar dit eller väljer en bild. Den förminskas till högs
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=7`, och raden med `filmall.js` i `js/sidor.js`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=8`, och raden med `filmall.js` i `js/sidor.js`.
 Höj siffran på alla ställen när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Arbetsområden
