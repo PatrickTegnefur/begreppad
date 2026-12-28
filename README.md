@@ -1,6 +1,6 @@
 # pluggAD
 
-Plugga i alla ämnen. Välj en lista med begrepp, frågor eller bilder och gör flashcards, korsord, ordgömma, quiz, bokstavsmix eller memory av den.
+Plugga i alla ämnen. Välj en lista med begrepp, frågor eller bilder och gör flashcards, korsord, flerval, ordgömma, bokstavsmix eller memory av den.
 
 Sidan finns på https://patricktegnefur.github.io/pluggad/
 
@@ -14,7 +14,7 @@ Verktyget hette först begreppAD. Den gamla adressen skickar vidare (mappen `beg
 | `js/bilder.js` | Förminskar bilder innan de sparas på ett kort |
 | `js/inklistring.js` | Gör om text från Word, pdf, Excel och OneNote till kort |
 | `js/sidor.js` | Sidorna: alla listor, en lista, en övning |
-| `js/kort.js`, `kort.css` | Flashcards: Kort, Lär och elevens sida |
+| `js/kort.js`, `kort.css` | Kort, Flerval, Lär och elevens sida |
 | `js/ovningar.js` | De andra övningarna |
 | `js/filmall.js` | Mall för html-filen till eleverna. Byggs av `bygg/filmall.py`, ändra inte för hand |
 | `js/utskrift.js` | Arbetsblad, kort att klippa ut och facit på A4 |
@@ -33,7 +33,7 @@ Läraren klistrar in, drar dit eller väljer en bild. Den förminskas till högs
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=10`, och raden med `filmall.js` i `js/sidor.js`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=11`, och raden med `filmall.js` i `js/sidor.js`.
 Höj siffran på alla ställen när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Arbetsområden

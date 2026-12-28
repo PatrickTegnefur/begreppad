@@ -1,7 +1,7 @@
 /* Flashcards. Ligger också i html-filerna till eleverna, se js/kort.js. Alla klasser börjar med fc-. */
 [hidden]{display:none!important}
 .fc-mellan{margin:28px 0 14px!important}
-.fc-ovning{max-width:860px;margin:0 auto}
+.fc-ovning{width:100%;max-width:860px;margin:0 auto}
 .pt .fc-bakat{min-height:44px;padding:6px 0;border:0;background:none;color:var(--accent-ink)}
 .fc-nolla{margin-top:28px!important}
 
@@ -20,7 +20,7 @@
 @media(hover:hover){.fc-bunt:hover .fc-bunt__in{transform:rotateX(28deg) rotateZ(-10deg)}}
 
 /* Kort och Lär */
-.fc-satten{display:grid;gap:16px;grid-template-columns:1fr 1fr;margin-bottom:16px}
+.fc-satten{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px}
 .fc-satt{display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:center;padding:20px;border:0;border-radius:var(--radius-md);background:var(--accent);color:var(--on-accent);text-align:left;font:300 .95rem/1.4 var(--font-body);cursor:pointer;transition:transform .25s var(--studs)}
 .fc-satt svg{grid-row:span 2;width:40px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 .fc-satt b{font:700 1.3rem/1.2 var(--font-head)}
@@ -89,7 +89,13 @@
 .fc-rad .pt-knapp{min-height:52px;min-width:150px;white-space:nowrap}
 .pt .fc-val{color:#100e28}.fc-val--ova{background:var(--orange)}.fc-val--ova::before{content:"↻"}.fc-val--kan{background:var(--gron)}.fc-val--kan::before{content:"✓"}
 .pt .fc-tangenter{margin:10px auto 0;text-align:center;color:var(--muted);font-size:.85rem}
-@media(hover:none){.pt .fc-tangenter{display:none}}
+.pt .fc-svep{display:none;margin:10px auto 0;text-align:center;color:var(--muted);font-size:.85rem}
+@media(hover:none){.pt .fc-tangenter{display:none}.pt .fc-svep{display:block}}
+/* Svep: sidled styr kortet, upp och ner rullar sidan som vanligt */
+.fc-kort{touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .35s var(--studs)}
+.fc-kort.fc-dras{transition:none;cursor:grabbing}
+.fc-stampel{position:absolute;top:18px;left:50%;translate:-50% 0;padding:6px 16px;border-radius:99px;color:#100e28;font:700 1.1rem/1.3 var(--font-head);opacity:0;pointer-events:none}
+.fc-stampel--kan{background:var(--gron)}.fc-stampel--ova{background:var(--orange)}
 .fc-mitt{text-align:center;margin-top:12px}
 .fc-flygande{position:fixed;z-index:50;pointer-events:none;border:1.5px solid var(--kant);border-radius:var(--radius-lg);background:var(--surface)}
 .fc-klart{max-width:600px;margin:0 auto}
@@ -99,10 +105,28 @@
 
 .fc-fraga{display:grid;justify-items:center;text-align:center;padding:12px 0 28px}
 .fc-flerval{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
-.fc-alt{min-height:60px;padding:10px 16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:400 1.05rem/1.4 var(--font-body);cursor:pointer}
-@media(hover:hover){.fc-alt:hover{border-color:var(--accent)}}
-.fc-alt.fc-ratt{border-color:var(--correct-line);background:var(--correct-soft)}.fc-ratt::before{content:"✓ ";color:var(--correct)}
-.fc-alt.fc-fel{border-color:var(--wrong-line);background:var(--wrong-soft)}.fc-fel::before{content:"↻ ";color:var(--wrong)}
+.fc-besvarad{pointer-events:none}
+/* Svarsknapparna är desamma som i Flerval i ADlas: färgfält med vit cirkel, och färgen fyller knappen från vänster när man svarar */
+.fc-alt{--falt:58px;--blek:#C9ECEA;--ton:#66C7C2;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:26px;width:100%;min-height:66px;padding:10px 12px;border:0;border-radius:16px;background:var(--surface);box-shadow:0 1px 2px rgba(16,14,40,.16),0 6px 18px rgba(16,14,40,.12);color:var(--text);font:700 1.05rem/1.3 var(--font-head);text-align:left;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;animation:fc-in .4s var(--studs) backwards;animation-delay:calc(var(--i)*45ms);transition:transform .2s var(--studs),opacity .25s}
+.fc-alt>span{min-width:0}
+.fc-alt:nth-child(2){--blek:#FFEFC7;--ton:#FDD785}.fc-alt:nth-child(3){--blek:#FBD3E2;--ton:#EC6095}.fc-alt:nth-child(4){--blek:#D3E4F9;--ton:#5B9BE6}
+:root[data-theme="dark"] .fc-alt{background:#3B3B41}
+.fc-alt::before{content:attr(data-tecken);flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:#100e28;font:700 1rem/1 var(--font-head)}
+.fc-alt::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(150deg,var(--blek) 48%,var(--ton) 49%) 0 0/calc(var(--falt) + 6px) 100% no-repeat,var(--ton);clip-path:inset(0 calc(100% - var(--falt)) 0 0);transition:clip-path .45s cubic-bezier(.3,1.2,.5,1)}
+.fc-alt:active{transform:scale(.96)}
+.pt .fc-alt:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(hover:hover){.fc-alt:enabled:hover::after{clip-path:inset(0 calc(100% - var(--falt) - 6px) 0 0)}}
+:root .fc-alt.fc-ratt{--blek:#CDE9CE;--ton:#8FD092;color:#100e28;animation:fc-ratt .5s var(--studs)}
+:root .fc-alt.fc-fel{--blek:#FBD5CF;--ton:#F0968A;color:#100e28;cursor:default;animation:fc-fel .4s ease-out}
+.fc-alt.fc-ratt::after,.fc-alt.fc-fel::after{background-size:100% 100%,auto;clip-path:inset(0)!important}
+.fc-alt.fc-ratt::before{content:"\2713\FE0E";color:#276A2B}.fc-alt.fc-fel::before{content:"\2715\FE0E";color:#C42C1A}
+.fc-alt:disabled:not(.fc-fel),.fc-besvarad .fc-alt:not(.fc-ratt,.fc-fel){opacity:.4}
+.fc-alt.fc-visa{box-shadow:0 0 0 3px var(--rosa-djup);animation:fc-visa .5s var(--studs) .15s 2}
+@keyframes fc-in{from{opacity:0;transform:translateY(14px)}}
+@keyframes fc-ratt{40%{transform:scale(1.04)}}
+@keyframes fc-fel{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes fc-visa{50%{transform:scale(1.03)}}
+@media(prefers-reduced-motion:reduce){.fc-alt,.fc-alt::after{animation:none!important;transition:none}}
 .fc-skriv{display:flex;gap:10px}.fc-skriv .pt-svar{flex:1;width:auto;min-width:0;text-align:left;padding-left:14px}
 .fc-falt{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:300 1rem/1.5 var(--font-body);resize:vertical}
 .fc-facit{margin-top:12px;padding:14px 16px;border-radius:var(--radius-sm);background:var(--surface2)}.pt .fc-facit p{margin:4px 0 0}
@@ -112,7 +136,7 @@
 
 @media(max-width:640px){
   .fc-huvud{flex-direction:column;align-items:flex-start;gap:0}.fc-bunt{width:100%;height:200px;zoom:.9}
-  .fc-satten{gap:10px}.fc-satt{grid-template-columns:1fr;align-content:start;padding:16px}.fc-satt svg{width:30px;margin-bottom:6px}
+  .fc-satten{gap:10px;grid-template-columns:1fr}.fc-satt{padding:14px 16px}
   .fc-alla li{grid-template-columns:26px 1fr}.fc-alla li>:last-child{grid-column:2;margin-top:-8px}
   .fc-bord{grid-template-columns:1fr 1fr;gap:32px 14px}.fc-hogen{grid-row:1;grid-column:1/-1}
   .fc-hog{grid-template-columns:auto auto auto;justify-content:center;align-items:center}.fc-hog__kort{width:26px;height:18px;border-radius:4px}

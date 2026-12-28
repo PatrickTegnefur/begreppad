@@ -59,9 +59,6 @@ button.listkort:hover{border-color:var(--accent)}
 .ordlista{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .ordlista .klar{text-decoration:line-through;background:var(--correct-soft);color:var(--correct)}
 .stor{font:500 1.25rem/1.5 var(--font-body);margin:12px 0 20px}
-.svar{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
-.svar button{min-height:56px;padding:10px 16px;text-align:left;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:300 1.05rem var(--font-body);cursor:pointer}
-.svar .ok{background:var(--correct-soft);border-color:var(--correct-line)}.svar .fel{background:var(--wrong-soft);border-color:var(--wrong-line)}
 .brickor{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
 .brickor span{width:40px;height:44px;display:grid;place-items:center;border:1.5px solid var(--text);border-radius:6px;font-weight:500;font-size:1.15rem}
 .mem{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr))}
@@ -146,6 +143,10 @@ dialog.bred{width:min(1000px,calc(100% - 32px))}
 .tio{position:absolute;left:14mm;top:18mm;display:grid;grid-template-columns:repeat(2,91mm);grid-auto-rows:52mm}
 .tio .pkort{height:52mm;margin:0;padding:5mm 7mm;border:0;font-size:13pt;overflow:hidden}
 .tio .pkort.begrepp{font-size:19pt}
+.dubbel .pkort,.vik .pkort{position:relative;padding-bottom:9mm}.vik .pkort{padding-bottom:8mm}
+.kortlek{position:absolute;left:4mm;right:4mm;bottom:2.5mm;font:400 7.5pt/1.2 var(--font-body);color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vik .pkort.medbild img{max-height:30mm}.vik .pkort.medbild img:not(:first-child){max-height:20mm}
+.fragebild{display:block;max-width:100%;height:24mm;margin-top:2mm;object-fit:contain}
 .fram .pkort{outline:.75pt solid #000;outline-offset:-.375pt}
 .filter{display:grid;gap:8px;justify-items:end}
 .falt2 .hel{grid-column:1/-1}

@@ -172,11 +172,11 @@ const Minne = (() => {
     const nyckel = 'begreppad-elev-' + (h >>> 0).toString(36);
     const del = namn => ({ las: () => lasObjekt(nyckel)[namn], spara: d => sparaObjekt(nyckel, { ...lasObjekt(nyckel), [namn]: d }) });
     return {
-      ovning: k => k === 'flashcards' || k === 'lar' ? KORT.minne(true) : del(k),
+      ovning: k => ['flashcards', 'quiz', 'lar'].includes(k) ? KORT.minne(true) : del(k),
       variant: k => del(k + '-variant'),
       /* Glömmer en övning. Lämnar tillbaka en funktion som ångrar. */
       borjaOm(k, ord) {
-        if (k === 'flashcards' || k === 'lar') return KORT.minne(true).borjaOm(ord);
+        if (['flashcards', 'quiz', 'lar'].includes(k)) return KORT.minne(true).borjaOm(ord);
         const fore = lasObjekt(nyckel), nu = { ...fore }; delete nu[k];
         sparaObjekt(nyckel, nu); return () => sparaObjekt(nyckel, fore);
       }
