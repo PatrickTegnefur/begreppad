@@ -53,12 +53,18 @@ const Minne = (() => {
     } catch (e) { /* nästa gång */ }
   }
 
+  /* Ämnen med förkortningar. Alla listor får samma namn, så att Ma, matte och matematik hamnar ihop i filtret. Okända ämnen behålls som de är. */
+  const AMNEN = { Matematik: 'ma mat matte', Biologi: 'bi bio', Fysik: 'fy fys', Kemi: 'ke kem', Teknik: 'tk te tek', Geografi: 'ge geo', Historia: 'hi his', Religionskunskap: 're rel religion', Samhällskunskap: 'sh sam samhäll samhälle',
+    Svenska: 'sv sve', 'Svenska som andraspråk': 'sva', Engelska: 'en eng', Franska: 'fr fra', Spanska: 'sp spa', Tyska: 'ty tys', Bild: 'bl', 'Hem- och konsumentkunskap': 'hkk hk hemkunskap', 'Idrott och hälsa': 'idh idrott', Musik: 'mu mus', Slöjd: 'sl', Modersmål: 'ml', NO: 'no', SO: 'so' };
+  const AMNESNAMN = new Map(Object.entries(AMNEN).flatMap(([namn, kort]) => [namn.toLowerCase(), ...kort.split(' ')].map(k => [k, namn])));
+  function amnesnamn(t) { t = t.trim(); return AMNESNAMN.get(t.toLowerCase().replace(/\.$/, '')) || t.charAt(0).toUpperCase() + t.slice(1); }
+
   /* Gör om okänt innehåll till en säker lista med rätt form. nyaId = true när listan är en kopia. */
   function stada(l, nyaId, egen) {
     if (!l || !Array.isArray(l.ord)) return null;
     const id = v => !nyaId && /^[\w-]+$/.test(text(v)) ? text(v) : nyttId();
     return {
-      id: id(l.id), namn: text(l.namn), amne: text(l.amne), omrade: text(l.omrade), ...(/^(t|f|tf)$/.test(l.uppl) ? { uppl: l.uppl } : {}),
+      id: id(l.id), namn: text(l.namn), amne: amnesnamn(text(l.amne)), omrade: text(l.omrade), ...(/^(t|f|tf)$/.test(l.uppl) ? { uppl: l.uppl } : {}),
       ak: [7, 8, 9].filter(a => Array.isArray(l.ak) && l.ak.map(Number).includes(a)),
       ord: l.ord.filter(Boolean).map(o => {
         const k = { id: id(o.id), t: text(o.t), f: text(o.f) };
@@ -189,7 +195,7 @@ const Minne = (() => {
   }
 
   return {
-    lank, lasLank, kortlank, lasKortlank, elevminne, sprak, amnesprak, omraden, omradesId,
+    lank, lasLank, kortlank, lasKortlank, elevminne, sprak, amnesprak, amnesnamn, amnen: Object.keys(AMNEN), omraden, omradesId,
     nyttId, spara, standard, standardlista, filtext, tolka, laggTill, gamla,
     get mina() { return mina; },
     async lasOm() { mina = las(); await hamtaBilder(); },
