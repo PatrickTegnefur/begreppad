@@ -1,7 +1,8 @@
 /* Övningarna. OVNINGAR.korsord(ruta, ord, el, knapp, val) ritar ett korsord i rutan. De andra fungerar likadant.
    ord   en lista med { id, t: begrepp, f: förklaring }
-   val   { variant, minne }, båda kan utelämnas
+   val   { variant, minne, niva }, alla kan utelämnas
      variant   en färdig layout (korsord och ordgömma), så att alla elever får samma
+     niva      1, 2 eller 3, hur svår en ny ordgömma ska vara (NIVAER)
      minne     { las(), spara(data) }, finns bara när en elev övar
    Korsord och ordgömma lämnar tillbaka sin variant, så att den kan läggas i en elevlänk. */
 const OVNINGAR = {}, HJALP = {};   // HJALP: det som utskriften också behöver
@@ -101,16 +102,23 @@ OVNINGAR.korsord = (ruta, ord, el, knapp, { variant, minne } = {}) => {
 };
 
 /* ---------- Ordgömma ---------- */
-/* Varianten är { n: antal rutor per sida, g: alla bokstäver i rad } */
-OVNINGAR.ordgomma = (ruta, ord, el, knapp, { variant, minne } = {}) => {
-  const o2 = ord.map(o => ({ ...o, s: rena(o.t) })).sort((a, b) => b.s.length - a.s.length), RIKT = [[1, 0], [0, 1], [1, 1]];
+/* Varianten är { n: antal rutor per sida, g: alla bokstäver i rad, r: nivå }. Gamla elevlänkar saknar r.
+   Nivåerna är de som fanns i den första ordgömman: namn, riktningar [åt höger, nedåt] och hur det beskrivs för eleven. */
+const NIVAER = {
+  1: ['Lätt', [[1, 0], [0, 1]], 'Orden ligger åt höger eller nedåt.'],
+  2: ['Mellan', [[1, 0], [0, 1], [1, 1], [1, -1]], 'Orden ligger åt höger, nedåt eller snett, alltid framlänges.'],
+  3: ['Svår', [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]], 'Orden ligger åt alla håll, även baklänges.']
+};
+const nivatext = v => v && Object.hasOwn(NIVAER, v.r) ? NIVAER[v.r][2] : 'Orden ligger åt höger, nedåt eller snett nedåt.';
+OVNINGAR.ordgomma = (ruta, ord, el, knapp, { variant, minne, niva = 2 } = {}) => {
+  const o2 = ord.map(o => ({ ...o, s: rena(o.t) })).sort((a, b) => b.s.length - a.s.length), RIKT = NIVAER[niva][1];
   let N = Math.max(o2[0].s.length, Math.ceil(Math.sqrt(o2.reduce((s, o) => s + o.s.length, 0) * 1.7))), g;
   const given = variant && variant.n > 0 && variant.n <= 40 && typeof variant.g === 'string' && [...variant.g].length === variant.n ** 2;
   if (given) { N = variant.n; const b = [...variant.g]; g = Array.from({ length: N }, (_, y) => b.slice(y * N, y * N + N)); }
   for (let forsok = 0; !given; forsok++) {
     if (forsok && forsok % 30 === 0) N++;
     g = Array.from({ length: N }, () => Array(N).fill(''));
-    if (o2.every(o => { for (let t = 0; t < 200; t++) { const [dx, dy] = RIKT[Math.random() * 3 | 0], x = Math.random() * (N - dx * (o.s.length - 1)) | 0, y = Math.random() * (N - dy * (o.s.length - 1)) | 0; if (N < o.s.length) return false; if ([...o.s].every((b, i) => !g[y + dy * i][x + dx * i] || g[y + dy * i][x + dx * i] === b)) { [...o.s].forEach((b, i) => g[y + dy * i][x + dx * i] = b); return true; } } return false; })) break;
+    if (o2.every(o => { for (let t = 0; t < 200; t++) { if (N < o.s.length) return false; const [dx, dy] = RIKT[Math.random() * RIKT.length | 0], l = o.s.length - 1, start = d => (d < 0 ? l : 0) + (Math.random() * (N - (d ? l : 0)) | 0), x = start(dx), y = start(dy); if ([...o.s].every((b, i) => !g[y + dy * i][x + dx * i] || g[y + dy * i][x + dx * i] === b)) { [...o.s].forEach((b, i) => g[y + dy * i][x + dx * i] = b); return true; } } return false; })) break;
   }
   const c = Math.min(42, Math.floor(bredd(ruta) / N)), nat = el('div', { className: 'gom' }), rutor = [], klara = new Set();
   nat.style.setProperty('--c', c + 'px'); nat.style.gridTemplateColumns = 'repeat(' + N + ',' + c + 'px)';
@@ -125,8 +133,9 @@ OVNINGAR.ordgomma = (ruta, ord, el, knapp, { variant, minne } = {}) => {
   nat.onpointermove = e => { const p = fran && plats(e); if (p) dra(p); };
   nat.onpointerup = nat.onpointercancel = () => { if (!fran) return; const s = linje.map(i => rutor[i].textContent).join(''), bak = [...s].reverse().join(''), i = o2.findIndex((o, j) => !klara.has(j) && (o.s === s || o.s === bak)); linje.forEach(j => { rutor[j].classList.remove('v'); }); if (i >= 0) { hittad(i, linje); if (minne) minne.spara(funna); } fran = null; linje = []; };
   Object.entries((minne && minne.las()) || {}).forEach(([id, l]) => { const i = o2.findIndex(o => o.id === id); if (i >= 0 && Array.isArray(l) && l.every(j => rutor[j])) hittad(i, l); });
-  ruta.replaceChildren(nat, rubrik, el('p', { className: 'liten' }, 'Dra över bokstäverna. Orden ligger åt höger, nedåt eller snett nedåt.'), el('div', { className: 'ordlista' }, chips));
-  return { n: N, g: rutor.map(r => r.textContent).join('') };
+  const ny = { n: N, g: rutor.map(r => r.textContent).join(''), r: given ? variant.r : niva };
+  ruta.replaceChildren(nat, rubrik, el('p', { className: 'liten' }, 'Dra över bokstäverna. ' + nivatext(ny)), el('div', { className: 'ordlista' }, chips));
+  return ny;
 };
 
 /* ---------- Flashcards ligger i kort.js ---------- */
@@ -170,5 +179,5 @@ OVNINGAR.memory = (ruta, ord, el) => {
   ruta.replaceChildren(rubrik, el('div', { className: 'mem' }, kort.map(k => k.b)));
 };
 
-Object.assign(HJALP, { blanda, rena, franVariant, delar, antalOrd, grans, GRANSTEXT });
+Object.assign(HJALP, { NIVAER, nivatext, blanda, rena, franVariant, delar, antalOrd, grans, GRANSTEXT });
 }

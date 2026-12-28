@@ -18,7 +18,7 @@ Verktyget hette först begreppAD. Den gamla adressen skickar vidare (mappen `beg
 | `js/kort.js`, `kort.css` | Kort, Flerval, Lär, Prov, uppläsning och elevens sida |
 | `js/ovningar.js` | De andra övningarna |
 | `js/filmall.js` | Mall för html-filen till eleverna. Byggs av `bygg/filmall.py`, ändra inte för hand |
-| `js/utskrift.js` | Arbetsblad, kort att klippa ut och facit på A4 |
+| `js/utskrift.js` | Arbetsblad, kort att klippa ut och facit på A4. Sidan `#skrivut` visar bladen, se `PAPPER` i `js/sidor.js` |
 | `pluggad.css` | Utseende utöver PT Design 2.0 |
 
 Det enda som byggs är `js/filmall.js` (se nedan). Utseendet kommer från PT Design 2.0 (`https://patricktegnefur.github.io/brand/`).
@@ -34,7 +34,7 @@ Läraren klistrar in, drar dit eller väljer en bild. Den förminskas till högs
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=16`, och raden med `filmall.js` i `js/sidor.js`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=19`, och raden med `filmall.js` i `js/sidor.js`.
 Höj siffran på alla ställen när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Arbetsområden

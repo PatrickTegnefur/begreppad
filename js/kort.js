@@ -185,7 +185,7 @@ const KORT = (() => {
 
     const etikett = () => kortet.setAttribute('aria-label', (vand ? 'Baksidan: ' : 'Framsidan: ') + ((vand ? bak : fram).textContent || 'bild'));
     if (lasare) lasare.addEventListener('click', e => { if (e.detail) kortet.focus({ preventScroll: true }); });   // så att mellanslag och pilar fortfarande styr kortet
-    const knappar = () => { if (lasare) { lasare.tyst(); lasare.knapp.hidden = !ko[i][synlig()].trim(); } rad.replaceChildren(...(sedd ? skatta : [visa])); tips.textContent = sedd ? 'Vänster- och högerpil väljer, mellanslag vänder' : 'Mellanslag vänder kortet'; svep.textContent = sedd ? 'Svep åt höger om du minns, åt vänster för att öva mer' : 'Tryck på kortet för att vända det'; };
+    const knappar = () => { if (lasare) { lasare.tyst(); lasare.knapp.hidden = !ko[i][synlig()].trim(); } rad.replaceChildren(...(sedd ? skatta : [visa])); tips.textContent = (sedd ? 'Vänster- och högerpil väljer, mellanslag vänder' : 'Mellanslag vänder kortet') + (lasare && !lasare.knapp.hidden ? ', L läser upp' : ''); svep.textContent = sedd ? 'Svep åt höger om du minns, åt vänster för att öva mer' : 'Tryck på kortet för att vända det'; };
     function vandKort(e) {
       vand = !vand; sedd = true; kortet.classList.toggle('fc-vand', vand);
       if (!stilla()) { const r = kortet.getBoundingClientRect(); snurra(e && e.detail && e.clientX < r.left + r.width / 2 ? -1 : 1); }

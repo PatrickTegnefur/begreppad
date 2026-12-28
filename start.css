@@ -94,6 +94,9 @@
 .pt .st-lek p{margin:0 0 12px;color:var(--muted);font-size:.92rem}
 .st-valen{display:flex;flex-wrap:wrap;gap:8px}
 .pt .st-valen a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:999px;background:var(--surface2);color:var(--text);font-weight:500;text-decoration:none;transition:background .2s,color .2s,transform .25s var(--studs)}
+.st-text{position:relative}.st-text h4{padding-right:36px}
+.pt .st-valen .st-skriv{position:absolute;top:8px;right:10px;justify-content:center;width:44px;padding:0;background:none}
+.st-skriv svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .st-valen a:active{transform:scale(.94)}
 @media(hover:hover){
   .st-lek:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(16,14,40,.14),0 18px 40px rgba(16,14,40,.2)}

@@ -92,6 +92,29 @@ dialog.bred{width:min(1000px,calc(100% - 32px))}
 .hamtval input{width:22px;height:22px;accent-color:var(--accent)}
 @media(max-width:560px){.falt2{grid-template-columns:minmax(0,1fr)}}
 
+/* Svårighet i ordgömman, i inställningarna eller i ett eget kort */
+.nivaval{flex-basis:100%}
+.sida .nivaval{margin:0}.pt .sida .nivaval p{margin:0 0 4px;color:var(--text);font:700 1.05rem var(--font-head)}
+
+/* ---------- Sidan Skriv ut ---------- */
+.pt p:has(>.vagrad){max-width:none}
+.vagrad{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px}
+.vagrad a{display:inline-flex;align-items:center;gap:8px}
+.vagrad svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.skrivut{display:grid;gap:24px;grid-template-columns:330px minmax(0,1fr);align-items:start}
+.skrivut>.sida{position:sticky;top:78px}
+.bladval{display:grid;gap:6px;margin-bottom:10px}
+.bladval button{display:block;padding:9px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:300 .88rem/1.4 var(--font-body);text-align:left;cursor:pointer}
+.bladval b{display:block}.bladval span{display:none}.bladval [aria-pressed="true"] span{display:block}.bladval b{font:500 1rem/1.35 var(--font-body)}
+.bladval button:hover{border-color:var(--accent)}
+.bladval button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.osynlig{position:absolute;left:-10000px;width:640px;visibility:hidden}
+/* Bladen är de riktiga i full storlek, förminskade */
+.bladen{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));color:#000;font:300 11pt/1.4 var(--font-body)}
+.bladet{aspect-ratio:210/296.5;overflow:hidden;border-radius:4px;background:#fff;box-shadow:var(--shadow-kort)}
+.bladet .blad{transform:scale(var(--skala,.4));transform-origin:0 0}
+@media(max-width:860px){.skrivut{grid-template-columns:minmax(0,1fr)}.skrivut>.sida{position:static}.bladval{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* ---------- Utskrift. Alla mått i mm och pt, svart på vitt oavsett tema ---------- */
 #papper{position:absolute;left:-10000px;top:0;visibility:hidden;color:#000;font:300 11pt/1.4 var(--font-body)}
 @page{size:A4;margin:0}   /* marginalen ligger i bladet, så att webbläsaren inte skriver datum och adress */

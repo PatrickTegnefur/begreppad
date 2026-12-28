@@ -6,11 +6,12 @@
    #lista/ID   en lista
    #omrade/ID   ett arbetsområde med flera listor
    #korsord/ID (eller ordgomma, flashcards, lar, quiz, bokstavsmix, memory)   en övning
+   #skrivut/ID (och /flerval)   allt som går att skriva ut från en lista eller ett område
    #elev/KOD   det eleven ser, allt ligger i koden. Koder som börjar med z. eller p. är flashcards */
 {
 const $ = id => document.getElementById(id), app = $('app');
 const SEK = 'pt-knapp--sekundar', DIS = 'pt-knapp--diskret', MINST = 4;
-let filter = 0, amnesval = '', bortvalda = new Set(), valdLista = null, baraOvning = false, elevByter = false, elevVal = null, facit = true, altBlad = {}, tid;
+let filter = 0, amnesval = '', bortvalda = new Set(), valdLista = null, baraOvning = false, elevByter = false, elevVal = null, facit = true, altBlad = {}, niva = 2, tid;
 
 const AKT = {
   flashcards: ['Flashcards', 'M7 3h13v13H7zM16 20H4V8'],
@@ -64,7 +65,7 @@ async function laddaNer(data, namn, andelse, type) {
 }
 /* Flashcards som en html-fil: fungerar utan nät och utan den här sidan. Mallen är stor och hämtas först när den behövs. */
 async function kortfil(paket) {
-  if (!window.FILMALL) try { await new Promise((ja, nej) => document.head.append(el('script', { src: 'js/filmall.js?v=16', onload: ja, onerror: nej }))); } catch (e) { return sag('Filen kunde inte göras. Kontrollera nätet och prova igen.'); }
+  if (!window.FILMALL) try { await new Promise((ja, nej) => document.head.append(el('script', { src: 'js/filmall.js?v=19', onload: ja, onerror: nej }))); } catch (e) { return sag('Filen kunde inte göras. Kontrollera nätet och prova igen.'); }
   const data = JSON.stringify(paket).replace(/</g, '\\u003c');   // så att text på ett kort aldrig kan avsluta skriptet i filen
   if (await laddaNer(FILMALL.replace('"KORTLEKARNA"', () => data), paket.namn, 'html', 'text/html')) sag('Filen är sparad. Dela den med eleverna, till exempel i Teams.');
 }
@@ -195,6 +196,7 @@ function sidaLista(l) {
           : knapp('Kopiera till mina listor', async () => { ga('lista', await Minne.kopiera(l)); sag('Kopian ligger bland dina listor och går att ändra.'); }, SEK))),
       el('aside', { className: 'sida' },
         el('div', { className: 'pt-kort' }, el('h3', {}, 'Gör en övning'), ovningar),
+        skrivkort(l),
         el('div', { className: 'pt-kort' }, el('h3', {}, 'Dela listan med en kollega'), el('p', { className: 'liten' }, 'Kollegan väljer Öppna fil i pluggAD och får en egen kopia.'), knapp('Spara listan till fil', () => tillFil([l], l.namn), SEK),
           min && knapp('Ta bort listan', () => { const angra = Minne.taBort(l); ga('listor'); sag((l.namn || 'Listan') + ' togs bort.', () => { angra(); sidan(); }); }, DIS)))));
   rita();
@@ -274,6 +276,15 @@ function klistraIn(klar) {
   steg(false); ruta.showModal();
 }
 
+/* Svårighet i ordgömman. vid() körs när nivån har ändrats och ska göra en ny. */
+function nivaval(vid) {
+  const om = el('small', {}, HJALP.NIVAER[niva][2]);
+  return el('div', { className: 'fc-rostrad nivaval' }, el('p', {}, 'Svårighet'), el('div', { className: 'pt-pillar', role: 'group', 'aria-label': 'Svårighet' }, Object.keys(HJALP.NIVAER).map(n => pill(HJALP.NIVAER[n][0], +n === niva, e => {
+    if (+n === niva) return;
+    niva = +n; om.textContent = HJALP.NIVAER[n][2]; e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget)); vid();
+  }))), om);
+}
+
 /* ---------- En övning: samma upplägg för alla ---------- */
 const flikar = (vald, vid, vilka = Object.keys(AKT)) => el('div', { className: 'flikar', role: 'group', 'aria-label': 'Välj övning' }, vilka.map(x => { const [n, d] = AKT[x], p = pill(ikon(d), x === vald, () => vid(x)); p.append(n); return p; }));
 const scenFor = k => el('section', { className: arKort(k) ? 'fc-ovning' : 'pt-kort' });   // flashcards har egna kort och behöver ingen ram
@@ -283,15 +294,15 @@ const kortlekensNamn = l => o => { const lista = l.lekar ? l.lekar.find(x => x.i
 const medSprak = (l, k) => anvandbara(l, k).map(o => ({ ...o, sprak: Minne.sprak(l.lekar ? l.lekar.find(x => x.id === o.lek) : l) }));
 function sidaOvning(l, k) {
   const scen = scenFor(k), ord = medSprak(l, k), egetKort = k === 'quiz' || k === 'prov'; let variant;
-  const start = () => { UTSKRIFT.rensa(); if (baraOvning && arKort(k) && !egetKort) return KORT.tavla(scen, ord); variant = OVNINGAR[k](scen, ord, el, knapp); };
+  const start = () => { UTSKRIFT.rensa(); if (baraOvning && arKort(k) && !egetKort) return KORT.tavla(scen, ord); variant = OVNINGAR[k](scen, ord, el, knapp, k === 'ordgomma' ? { niva } : {}); };
   if (baraOvning) {
-    KORT.fokus(app, { titel: l.namn || AKT[k][0], stang: () => { baraOvning = false; sidan(); }, extra: [knapp(arKort(k) ? 'Ny omgång' : 'Ny variant', () => start(), SEK + ' pt-knapp--liten')], scen });
+    KORT.fokus(app, { titel: l.namn || AKT[k][0], stang: () => { baraOvning = false; sidan(); }, extra: [knapp(arKort(k) ? 'Ny omgång' : 'Ny variant', () => start(), SEK + ' pt-knapp--liten'), k === 'ordgomma' && nivaval(start)], scen, sprak: arKort(k) ? ['sv'] : [] });
   } else {
     app.replaceChildren(
       el('p', {}, ...vag(l), '  /  ', el('a', { href: (l.lekar ? '#omrade/' : '#lista/') + l.id }, l.namn || 'Listan')),
       flikar(k, x => ga(x, l), l.lekar ? ['flashcards', 'quiz', 'lar', 'prov'] : ovningarFor(ord)),
-      el('div', { className: 'tva' }, scen, el('aside', { className: 'sida' }, arKort(k) ? kortelev(paketFor(l.namn, l.ak, l.lekar || [l])) : elevkort(() => location.href.split('#')[0] + '#elev/' + Minne.lank(l, ord, k, elevByter, variant), k),
-        k !== 'lar' && k !== 'prov' && papperskort(k, () => UTSKRIFT.skriv(k, l.namn || 'Begrepp', ord, variant, { facit, alt: !!altBlad[k], marke: kortlekensNamn(l) })),
+      el('div', { className: 'tva' }, scen, el('aside', { className: 'sida' }, k === 'ordgomma' && el('div', { className: 'pt-kort' }, nivaval(start)), arKort(k) ? kortelev(paketFor(l.namn, l.ak, l.lekar || [l])) : elevkort(() => location.href.split('#')[0] + '#elev/' + Minne.lank(l, ord, k, elevByter, variant), k),
+        k !== 'lar' && k !== 'prov' && papperskort(k, () => UTSKRIFT.skriv(k, l.namn || 'Begrepp', ord, variant, { facit, alt: !!altBlad[k], marke: kortlekensNamn(l) }), el('p', { className: 'liten', style: 'margin:12px 0 0' }, el('a', { href: '#skrivut/' + l.id }, 'Se alla blad som går att skriva ut'))),
         el('div', { className: 'pt-kort' }, el('h3', {}, 'I klassrummet'),
         el('p', { className: 'liten' }, egetKort ? 'Visa frågorna på tavlan utan knapparna runt om.' : arKort(k) ? 'Ett stort kort i taget. Tryck för att visa svaret.' : 'Visa på tavlan utan knapparna runt om, eller slumpa om övningen.'),
         knapp(arKort(k) && !egetKort ? 'Visa på tavlan' : 'Visa bara övningen', () => { baraOvning = true; sidan(); scrollTo(0, 0); }), knapp(arKort(k) ? 'Ny omgång' : 'Ny variant', start, SEK)))));
@@ -302,12 +313,13 @@ function sidaOvning(l, k) {
 /* ---------- Eleven övar från startsidan ---------- */
 function sidaPlugga(l, k) {
   const hem = el('a', { href: '#start' }, '← Allt att plugga på');
-  if (!k) return KORT.elevsida(app, paketFor(l.namn, l.ak, l.lekar || [l]), KORT.minne(true), hem);
+  if (!k) return KORT.elevsida(app, paketFor(l.namn, l.ak, l.lekar || [l]), KORT.minne(true), el('span', { className: 'vagrad' }, hem, el('a', { href: '#skrivut/' + l.id }, ikon(SKRIVARE), 'Skriv ut')));
   const lagen = l.lekar ? Object.keys(AKT).filter(arKort) : ovningarFor(anvandbara(l)), scen = scenFor(k), stang = () => ga('start');
   START.minns(l, k);
-  KORT.fokus(app, { titel: l.namn || AKT[k][0], lagen: lagen.filter(x => anvandbara(l, x).length >= minst(x)).map(x => [x, x === 'flashcards' ? 'Kort' : AKT[x][0]]), vald: k,
-    byt: x => { history.replaceState(null, '', '#plugga/' + l.id + '/' + x); sidan(); }, stang, scen, sprak: KORT.iKorten(medSprak(l, k)) });
-  OVNINGAR[k](scen, medSprak(l, k), el, knapp, arKort(k) ? { minne: KORT.minne(true), klar: stang } : {});
+  KORT.fokus(app, { titel: l.namn || AKT[k][0], lagen: lagen.filter(x => anvandbara(l, x).length >= minst(x)).map(x => [x, x === 'flashcards' ? 'Kort' : AKT[x][0]]), vald: k, extra: [!arKort(k) && knapp('Ny variant', () => rita(), SEK + ' pt-knapp--liten'), knapp('Skriv ut', () => ga('skrivut', l), SEK + ' pt-knapp--liten'), k === 'ordgomma' && nivaval(() => rita())],
+    byt: x => { history.replaceState(null, '', '#plugga/' + l.id + '/' + x); sidan(); }, stang, scen, sprak: arKort(k) ? KORT.iKorten(medSprak(l, k)) : [] });
+  const rita = () => OVNINGAR[k](scen, medSprak(l, k), el, knapp, arKort(k) ? { minne: KORT.minne(true), klar: stang } : k === 'ordgomma' ? { niva } : {});
+  rita();
 }
 
 /* Flashcards till eleverna: en länk eller en fil. Länken görs i förväg, så att den går att kopiera direkt vid klicket. */
@@ -333,7 +345,7 @@ function sidaOmrade(o) {
       el('h3', { className: 'fc-mellan' }, 'Öva blandat från hela området'), KORT.satten(k => kort.length < 2 ? sag('Det behövs minst två rader där båda sidorna är ifyllda.') : ga(k, o)),
       el('h3', { className: 'fc-mellan' }, 'Listorna i området'), el('div', { className: 'fc-lekar' }, o.lekar.map(l => KORT.lekkort(l.namn || 'Utan namn', l.ak, [Minne.arEgen(l) ? 'Din lista' : 'Standardlista', anvandbara(l).length + ' kort'], () => ga('lista', l)))),
       el('div', { className: 'pt-knapprad', style: 'margin-top:32px' }, knapp('Ny lista i området', () => { ga('lista', Minne.ny({ amne: o.amne, omrade: o.namn, ak: [...o.ak] })); $('namn').focus(); }, SEK))),
-    el('aside', { className: 'sida' }, kort.length ? kortelev(paketFor(o.namn, o.ak, o.lekar)) : '',
+    el('aside', { className: 'sida' }, ...(kort.length ? [kortelev(paketFor(o.namn, o.ak, o.lekar)), skrivkort(o)] : []),
       el('div', { className: 'pt-kort' }, el('h3', {}, 'Dela området med en kollega'), el('p', { className: 'liten' }, 'Kollegan väljer Öppna fil i pluggAD och får egna kopior av alla listor i området.'), knapp('Spara området till fil', () => tillFil(o.lekar, o.namn), SEK)))));
 }
 
@@ -351,15 +363,65 @@ function elevkort(adress, k) {
     knapp('Kopiera elevlänk', kopiera), knapp('Prova som elev', () => window.open(adress(), '_blank'), SEK), falt);
 }
 
-/* Kortet för utskrift */
-function papperskort(k, skriv) {
+/* ---------- Skriv ut ----------
+   Allt som går att skriva ut på ett ställe, med bladen synliga innan de skrivs ut. Hit leder knappen Skriv ut på alla sidor. */
+const SKRIVARE = 'M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z';
+const PAPPER = {   // övning, om det är den andra varianten av bladet (alt), namn och förklaring
+  kort: ['flashcards', false, 'Kort, dubbelsidiga', 'Svaret på baksidan. Skriv ut dubbelsidigt och vänd längs långsidan.'],
+  vikkort: ['flashcards', true, 'Kort att vika', 'För skrivare som bara skriver på ena sidan.'],
+  flerval: ['quiz', false, 'Flerval', 'Kryssa för rätt svar.'],
+  matcha: ['quiz', true, 'Matcha ihop', 'Para ihop frågor och svar.'],
+  korsord: ['korsord', false, 'Korsord', 'Förklaringarna är ledtrådar.'],
+  ordgomma: ['ordgomma', false, 'Ordgömma', 'Orden att hitta står under.'],
+  ledtradar: ['ordgomma', true, 'Ordgömma med ledtrådar', 'Förklaringar i stället för ord.'],
+  bokstavsmix: ['bokstavsmix', false, 'Bokstavsmix', 'Ordna bokstäverna till ett ord.'],
+  memory: ['memory', false, 'Memory', 'Kort att klippa ut.']
+};
+let forra = '#start';   // sidan man kom från, så att Tillbaka leder rätt
+const skrivkort = l => el('div', { className: 'pt-kort' }, el('h3', {}, 'På papper'), el('p', { className: 'liten' }, l.lekar ? 'Kort att klippa ut, flerval och matcha ihop.' : 'Kort att klippa ut, flerval, korsord och andra blad.'),
+  knapp('Skriv ut', () => anvandbara(l).length < 2 ? sag('Det behövs minst två rader där båda sidorna är ifyllda.') : ga('skrivut', l)));
+function sidaSkrivut(l, vald) {
+  const lagen = l.lekar ? ['flashcards', 'quiz'] : ovningarFor(anvandbara(l)), vilka = Object.keys(PAPPER).filter(p => { const k = PAPPER[p][0]; return lagen.includes(k) && medSprak(l, k).filter(o => k !== 'quiz' || o[KORT.fragaSvar(o).a].trim()).length >= minst(k); });
+  if (!vilka.includes(vald)) vald = vilka[0];
+  const visa = el('div', { className: 'bladen' }), antal = el('p', { className: 'liten', role: 'status' }), namn = l.namn || 'Begrepp';
+  const skalan = new ResizeObserver(() => { const b = visa.querySelector('.bladet'); if (b) visa.style.setProperty('--skala', b.clientWidth / b.firstChild.offsetWidth); }); skalan.observe(visa);
+  const facitval = el('label', { className: 'hamtval' }, el('input', { type: 'checkbox', checked: facit, onchange: e => { facit = e.target.checked; rita(); } }), el('span', {}, 'Facit på egen sida'));
+  const svarighet = nivaval(() => rita(true));
+  const ut = knapp('Skriv ut', () => window.print()), ny = knapp('Blanda om', () => rita(true), SEK);
+  const val = el('div', { className: 'bladval', role: 'group', 'aria-label': 'Välj blad' }, vilka.map(p => el('button', { type: 'button', 'data-blad': p, onclick: () => { if (p === vald) return; vald = p; history.replaceState(history.state, '', '#skrivut/' + l.id + '/' + p); rita(true); } }, el('b', {}, PAPPER[p][2]), el('span', {}, PAPPER[p][3]))));
+  let variant, omgang = 0;
+  async function rita(nyVariant) {
+    const [k, alt] = PAPPER[vald], ord = medSprak(l, k), denna = ++omgang;
+    val.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.blad === vald));
+    facitval.hidden = !UTSKRIFT.harFacit(k); ny.hidden = k === 'flashcards'; svarighet.hidden = k !== 'ordgomma';
+    if (nyVariant) {   // korsord och ordgömma läggs av övningen själv, på en yta som inte syns
+      variant = null; if (!arKort(k) && k !== 'memory') { const yta = el('div', { className: 'osynlig' }); app.append(yta); variant = OVNINGAR[k](yta, ord, el, knapp, k === 'ordgomma' ? { niva } : {}); yta.remove(); }
+    }
+    ut.disabled = true;
+    const blad = await UTSKRIFT.bladen(k, namn, ord, variant, { facit, alt, marke: kortlekensNamn(l) });
+    if (denna !== omgang || !visa.isConnected) return;
+    ut.disabled = !blad.length;
+    antal.textContent = !blad.length ? 'Det gick inte att lägga ett korsord av orden.' : k === 'flashcards' && !alt ? antalText(blad.length / 2, 'papper', 'papper') + ', fram- och baksida' : antalText(blad.length, 'sida', 'sidor') + ' på A4';
+    visa.replaceChildren(...blad.map(b => el('div', { className: 'bladet' }, b.cloneNode(true))));
+    if (blad.length) visa.style.setProperty('--skala', visa.firstChild.clientWidth / visa.firstChild.firstChild.offsetWidth);
+  }
+  app.replaceChildren(el('p', {}, el('a', { href: forra }, '← Tillbaka')),
+    el('div', { className: 'topprad' }, el('div', {}, el('h2', {}, 'Skriv ut: ' + namn), el('p', {}, 'Välj ett blad. Så här blir det på papper.'))),
+    el('div', { className: 'skrivut' }, el('aside', { className: 'sida' }, el('div', { className: 'pt-kort' }, val, svarighet, facitval, antal, ut, ny,
+      l.lekar ? null : el('p', { className: 'liten', style: 'margin:12px 0 0' }, el('a', { href: '#lista/' + l.id }, 'Välj vilka kort som ska vara med')))),
+      el('div', { 'aria-hidden': 'true' }, visa)));
+  rita(true);
+}
+
+/* Kortet för utskrift bredvid en övning */
+function papperskort(k, skriv, alla) {
   const val = (text, pa, vid) => el('label', { className: 'hamtval' }, el('input', { type: 'checkbox', checked: pa, onchange: e => vid(e.target.checked) }), el('span', { className: 'liten' }, text));
   const rad = el('p', { className: 'liten' }), text = () => rad.textContent = k === 'flashcards' ? (altBlad[k] ? 'Kort att klippa ut och vika på mitten, på A4.' : 'Begreppet på framsidan och förklaringen på baksidan. Välj dubbelsidigt och vänd längs långsidan när du skriver ut.') : k === 'memory' ? 'Kort att klippa ut, på A4.' : 'Arbetsblad på A4.';
   text();
   return el('div', { className: 'pt-kort' }, el('h3', {}, 'På papper'), rad,
     UTSKRIFT.harFacit(k) && val('Facit på egen sida', facit, v => facit = v),
     UTSKRIFT.VAL[k] && val(UTSKRIFT.VAL[k], !!altBlad[k], v => { altBlad[k] = v; text(); }),
-    knapp('Skriv ut', skriv, SEK));
+    knapp('Skriv ut', skriv, SEK), alla);
 }
 
 /* ---------- Elevens sida ---------- */
@@ -384,7 +446,7 @@ function sidaElev(kod) {
     if (ny && !variant) sparad.spara(ny);
   };
   const lagen = d.byta ? ovningarFor(d.ord).map(x => [x, x === 'flashcards' ? 'Kort' : AKT[x][0]]) : [];
-  KORT.fokus(app, { titel: d.namn || AKT[k][0], lagen, vald: k, byt: x => { elevVal = x; sidan(); }, scen,
+  KORT.fokus(app, { titel: d.namn || AKT[k][0], lagen, vald: k, byt: x => { elevVal = x; sidan(); }, scen, sprak: arKort(k) ? ['sv'] : [],
     extra: [k !== 'memory' && knapp('Börja om', () => { const angra = minne.borjaOm(k, d.ord); start(); sag(arKort(k) ? 'Självskattningen är rensad.' : 'Du börjar om från början.', () => { angra(); start(); }); }, SEK + ' pt-knapp--liten')] });
   start();
 }
@@ -396,12 +458,14 @@ function ga(vy, l) { const h = '#' + vy + (l ? '/' + l.id : ''); if (location.ha
 function sidan() {
   UTSKRIFT.rensa(); KORT.utanFokus();
   const [vy, id, lage] = location.hash.slice(1).split('/'), start = !vy || vy === 'start';
+  if (vy !== 'skrivut') forra = location.hash || '#start';
   START.visa(start); if (start) { baraOvning = false; return; }
   if (vy === 'elev') return sidaElev(id || '');
   const l = id && Minne.hitta(id);
   if (id !== valdLista) { valdLista = id; bortvalda = new Set(); }
   if (!l || !AKT[vy]) baraOvning = false;
   if (vy === 'plugga') return l && anvandbara(l).length >= 2 && (!lage || AKT[lage] && anvandbara(l, lage).length >= minst(lage) && (arKort(lage) || !l.lekar)) ? sidaPlugga(l, lage) : ga('start');
+  if (vy === 'skrivut' && l && anvandbara(l).length >= 2) return sidaSkrivut(l, lage);
   if (l && AKT[vy] && anvandbara(l, vy).length >= minst(vy) && (arKort(vy) || !l.lekar)) sidaOvning(l, vy); else if (l && l.lekar) sidaOmrade(l); else if (l) sidaLista(l); else sidaListor();
 }
 addEventListener('popstate', sidan);

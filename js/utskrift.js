@@ -1,8 +1,9 @@
 /* Utskrift: gör färdiga A4-blad av en övning.
    UTSKRIFT.skriv(övning, namn, ord, variant, { facit, alt }) lägger bladen i #papper och öppnar utskriften.
+   UTSKRIFT.bladen(...) gör samma sak utan att skriva ut, för förhandsvisningen på sidan #skrivut.
    Varje blad är exakt en sida. Innehållet mäts, så att inget hamnar mitt i ett sidbyte. */
 const UTSKRIFT = (() => {
-  const { blanda, rena, franVariant, delar, antalOrd, grans, GRANSTEXT } = HJALP, MM = 96 / 25.4, BREDD = 182;   // 210 mm minus marginaler
+  const { NIVAER, nivatext, blanda, rena, franVariant, delar, antalOrd, grans, GRANSTEXT } = HJALP, MM = 96 / 25.4, BREDD = 182;   // 210 mm minus marginaler
   const papper = () => document.getElementById('papper');
   const e = (tagg, klass, ...barn) => { const x = document.createElement(tagg); if (klass) x.className = klass; x.append(...barn.flat().filter(b => b != null)); return x; };
 
@@ -50,9 +51,9 @@ const UTSKRIFT = (() => {
   /* ---------- Ordgömma ---------- */
   function ordgomma(namn, ord, variant, { facit, alt }) {
     const N = variant.n, g = [...variant.g], losta = new Set();
-    ord.forEach(o => { const s = [...rena(o.t)]; for (let p = 0; p < N * N; p++) for (const [dx, dy] of [[1, 0], [0, 1], [1, 1]]) { const x = p % N, y = p / N | 0; if (x + dx * (s.length - 1) >= N || y + dy * (s.length - 1) >= N) continue; const l = s.map((_, i) => (y + dy * i) * N + x + dx * i); if (l.every((j, i) => g[j] === s[i])) { l.forEach(j => losta.add(j)); return; } } });
+    ord.forEach(o => { const s = [...rena(o.t)]; for (let p = 0; p < N * N; p++) for (const [dx, dy] of NIVAER[3][1]) { const x = p % N, y = p / N | 0, ute = z => z < 0 || z >= N; if (ute(x + dx * (s.length - 1)) || ute(y + dy * (s.length - 1))) continue; const l = s.map((_, i) => (y + dy * i) * N + x + dx * i); if (l.every((j, i) => g[j] === s[i])) { l.forEach(j => losta.add(j)); return; } } });
     const rita = (c, svar) => rutnat('pgom', N, c, g.map((b, i) => e('span', svar ? (losta.has(i) ? 'ja' : 'nej') : '', b)));
-    const yta = blad(namn, 'Ordgömma. Orden ligger åt höger, nedåt eller snett nedåt.', true);
+    const yta = blad(namn, 'Ordgömma. ' + nivatext(variant), true);
     const l = alt ? e('div', 'fraglista', ord.map(o => e('div', 'pfraga', e('p', '', o.f), e('i', 'linje')))) : e('div', 'kryss', ord.map(o => e('span', '', o.t)));
     yta.append(l); const c = Math.min(12, BREDD / N, ((yta.clientHeight - l.offsetHeight) / MM - 8) / N);
     if (c >= 7) yta.prepend(rita(c));
@@ -72,7 +73,7 @@ const UTSKRIFT = (() => {
       if (facit) facitlista(namn, ko.map((o, i) => BOKST[val[i].indexOf(o)] + ', ' + o.t));
       return;
     }
-    const delar = []; for (let i = 0; i < ko.length; i += 10) delar.push(ko.slice(i, i + 10));
+    const per = ko.some(o => o.bild) ? 6 : 10, delar = []; for (let i = 0; i < ko.length; i += per) delar.push(ko.slice(i, i + per));   // en del får plats på ett blad, bilder tar mer plats
     if (delar.length > 1 && delar[delar.length - 1].length < 3) { const sist = delar.pop(), fore = delar.pop(), alla = [...fore, ...sist], m = Math.ceil(alla.length / 2); delar.push(alla.slice(0, m), alla.slice(m)); }
     const hoger = delar.map(d => blanda(d));
     fyll(namn, 'Skriv bokstaven för rätt svar i rutan.', true, delar.map((d, n) => e('div', '', delar.length > 1 ? e('h2', '', 'Del ' + (n + 1)) : null, e('div', 'matcha', e('div', '', d.map((o, i) => e('p', '', e('i', 'box stor2'), e('span', '', i + 1 + '. ', fraga(o))))), e('div', 'svarsida', hoger[n].map((o, i) => e('p', '', e('b', '', BOKST[i] + '  '), e('span', '', KORT.matte(o.t)))))))), '');
@@ -122,10 +123,13 @@ const UTSKRIFT = (() => {
 
   function rensa() { papper().replaceChildren(); document.body.classList.remove('har-blad'); }
   function gor(k, namn, ord, variant, val) { rensa(); BLAD[k](namn, ord, variant, val); document.body.classList.add('har-blad'); }
-  function skriv(...a) {
+  /* Gör bladen och ger tillbaka dem när de är klara */
+  async function bladen(...a) {
     gor(...a);
-    const bilder = [...papper().querySelectorAll('img')].map(b => b.decode().catch(() => {}));
-    Promise.all(bilder).then(() => { papper().querySelectorAll('.dubbel .pkort, .vik .pkort').forEach(krymp); window.print(); });   // bilderna har ingen storlek förrän de är lästa
+    await Promise.all([...papper().querySelectorAll('img')].map(b => b.decode().catch(() => {})));   // bilderna har ingen storlek förrän de är lästa
+    papper().querySelectorAll('.dubbel .pkort, .vik .pkort').forEach(krymp);
+    return [...papper().children];
   }
-  return { skriv, gor, rensa, VAL, harFacit: k => k !== 'flashcards' };
+  const skriv = (...a) => bladen(...a).then(() => window.print());
+  return { skriv, bladen, gor, rensa, VAL, harFacit: k => k !== 'flashcards' };
 })();
