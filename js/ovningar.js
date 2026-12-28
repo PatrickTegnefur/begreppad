@@ -130,10 +130,10 @@ OVNINGAR.ordgomma = (ruta, ord, el, knapp, { variant, minne } = {}) => {
 };
 
 /* ---------- Flashcards ligger i kort.js ---------- */
-OVNINGAR.flashcards = (ruta, ord, el, knapp, { minne } = {}) => KORT.ovaKort(ruta, ord, minne || KORT.minne(false));
-OVNINGAR.lar = (ruta, ord, el, knapp, { minne } = {}) => KORT.ovaLar(ruta, ord, minne || KORT.minne(false));
-OVNINGAR.quiz = (ruta, ord, el, knapp, { minne } = {}) => KORT.ovaFlerval(ruta, ord, minne || KORT.minne(false));
-OVNINGAR.prov = (ruta, ord, el, knapp, { minne } = {}) => KORT.ovaProv(ruta, ord, minne || KORT.minne(false));
+OVNINGAR.flashcards = (ruta, ord, el, knapp, { minne, klar } = {}) => KORT.ovaKort(ruta, ord, minne || KORT.minne(false), klar);
+OVNINGAR.lar = (ruta, ord, el, knapp, { minne, klar } = {}) => KORT.ovaLar(ruta, ord, minne || KORT.minne(false), klar);
+OVNINGAR.quiz = (ruta, ord, el, knapp, { minne, klar } = {}) => KORT.ovaFlerval(ruta, ord, minne || KORT.minne(false), klar);
+OVNINGAR.prov = (ruta, ord, el, knapp, { minne, klar } = {}) => KORT.ovaProv(ruta, ord, minne || KORT.minne(false), klar);
 
 /* ---------- Bokstavsmix: en omgång som går att fortsätta på ---------- */
 function omgang(ord, minne) {

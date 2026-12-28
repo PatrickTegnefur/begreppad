@@ -14,6 +14,7 @@ Verktyget hette först begreppAD. Den gamla adressen skickar vidare (mappen `beg
 | `js/bilder.js` | Förminskar bilder innan de sparas på ett kort |
 | `js/inklistring.js` | Gör om text från Word, pdf, Excel och OneNote till kort |
 | `js/sidor.js` | Sidorna: alla listor, en lista, en övning |
+| `js/start.js`, `start.css` | Startsidan med bildkort, filter och Öva direkt |
 | `js/kort.js`, `kort.css` | Kort, Flerval, Lär, Prov, uppläsning och elevens sida |
 | `js/ovningar.js` | De andra övningarna |
 | `js/filmall.js` | Mall för html-filen till eleverna. Byggs av `bygg/filmall.py`, ändra inte för hand |
@@ -33,7 +34,7 @@ Läraren klistrar in, drar dit eller väljer en bild. Den förminskas till högs
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=12`, och raden med `filmall.js` i `js/sidor.js`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=13`, och raden med `filmall.js` i `js/sidor.js`.
 Höj siffran på alla ställen när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Arbetsområden

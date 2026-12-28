@@ -104,7 +104,7 @@
 .fc-kvar li>*{min-width:0}.fc-kvar li span:first-child{font-weight:500}
 
 .fc-fraga{display:grid;justify-items:center;text-align:center;padding:12px 0 28px}
-.fc-flerval{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.fc-flerval{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(260px,40%)),1fr));gap:12px}
 .fc-besvarad{pointer-events:none}
 /* Svarsknapparna är desamma som i Flerval i ADlas: färgfält med vit cirkel, och färgen fyller knappen från vänster när man svarar */
 .fc-alt{--falt:58px;--blek:#C9ECEA;--ton:#66C7C2;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:26px;width:100%;min-height:66px;padding:10px 12px;border:0;border-radius:16px;background:var(--surface);box-shadow:0 1px 2px rgba(16,14,40,.16),0 6px 18px rgba(16,14,40,.12);color:var(--text);font:700 1.05rem/1.3 var(--font-head);text-align:left;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;animation:fc-in .4s var(--studs) backwards;animation-delay:calc(var(--i)*45ms);transition:transform .2s var(--studs),opacity .25s}
@@ -151,6 +151,32 @@
 .fc-skriv{display:flex;gap:10px}.fc-skriv .pt-svar{flex:1;width:auto;min-width:0;text-align:left;padding-left:14px}
 .fc-falt{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:300 1rem/1.5 var(--font-body);resize:vertical}
 .fc-facit{margin-top:12px;padding:14px 16px;border-radius:var(--radius-sm);background:var(--surface2)}.pt .fc-facit p{margin:4px 0 0}
+
+/* Fokusläge: övningen fyller fönstret */
+[data-fokus] .pt-banner,[data-fokus] .pt-sidfot{display:none!important}
+[data-fokus] #app{display:flex;flex-direction:column;max-width:none;min-height:100dvh;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 16px max(14px,env(safe-area-inset-left))}
+.fc-fokusrad{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.fc-fokusrad>b{font:700 1.05rem var(--font-head);text-align:center}
+.fc-fokusrad>span:first-child{width:44px}
+.fc-rund{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1.5px solid var(--border);border-radius:50%;background:var(--surface);color:var(--text);cursor:pointer;list-style:none}
+.fc-rund::-webkit-details-marker{display:none}
+.fc-rund svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fc-lagen{display:flex;flex:0 1 auto;gap:clamp(2px,2vw,18px);min-width:0;overflow-x:auto;scrollbar-width:none}
+.fc-lagen button{position:relative;flex:none;min-height:44px;padding:0 8px;border:0;background:none;color:var(--muted);font:500 .95rem var(--font-body);cursor:pointer}
+.fc-lagen button::after{content:"";position:absolute;left:8px;right:8px;bottom:6px;height:3px;border-radius:3px;background:var(--text);transform:scaleX(0);transition:transform .25s var(--studs)}
+.fc-lagen button[aria-pressed="true"]{color:var(--text)}.fc-lagen button[aria-pressed="true"]::after{transform:none}
+.pt .fc-lagen button:focus-visible{outline-offset:-3px;border-radius:8px}
+@media(hover:hover){.fc-lagen button:hover{color:var(--text)}}
+.fc-meny{position:relative}
+.fc-meny__ruta{position:absolute;z-index:60;top:calc(100% + 8px);right:0;width:min(320px,100vw - 28px);padding:16px;border:1px solid var(--kant);border-radius:var(--radius-md);background:var(--surface);box-shadow:0 12px 40px rgba(16,14,40,.3)}
+.pt .fc-meny__ruta p{margin:0 0 12px;font:700 1.05rem var(--font-head);overflow-wrap:break-word}
+/* Innehållet står mitt i fönstret om det får plats, annars rullar sidan */
+.fc-fokus{flex:1;display:flex;flex-direction:column;justify-content:safe center}
+.fc-fokus>*{width:100%;max-width:960px;margin-inline:auto}
+.fc-fokus>.pt-kort{max-width:1100px}
+.fc-fokus .fc-sida{min-height:clamp(250px,50vh,560px)}
+.fc-fokus .fc-tavla{min-height:74vh}
+.fc-fokus>.pt-kort .fraga{top:0}
 
 .fc-tavla{display:grid;align-content:center;justify-items:center;gap:28px;width:100%;min-height:62vh;padding:32px;border:1.5px solid var(--kant);border-radius:var(--radius-lg);background:var(--surface);color:var(--text);box-shadow:var(--shadow-kort);cursor:pointer;font:inherit}
 .fc-tavla__fraga{font:700 clamp(2rem,1.2rem + 4vw,4rem)/1.2 var(--font-head)}.fc-tavla__svar{font:400 clamp(1.4rem,1rem + 2.4vw,2.6rem)/1.35 var(--font-body)}.fc-dold{visibility:hidden}

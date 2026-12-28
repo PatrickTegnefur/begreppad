@@ -402,18 +402,43 @@ const KORT = (() => {
   /* Ett litet kort som leder till en kortlek eller ett område */
   const lekkort = (namn, ak, info, vid, omrade) => el('button', { type: 'button', className: 'fc-lek' + (omrade ? ' fc-lek--omrade' : ''), style: '--farg:' + farg(ak), onclick: vid }, el('b', {}, namn), info.filter(Boolean).map(t => el('span', {}, t)));
 
+  /* ---------- Fokusläge ----------
+     Övningen fyller fönstret utan banner och sidfot, som i ADlas. Överst: kryss, lägen och en meny för skärmen.
+     lagen är [[nyckel, namn], ...]. stang, byt och extra (knappar i menyn) får utelämnas. */
+  const LAGEN = [['flashcards', 'Kort'], ['quiz', 'Flerval'], ['lar', 'Lär'], ['prov', 'Prov']];
+  function fokus(app, { titel, lagen = [], vald, byt, stang, extra = [], scen }) {
+    const html = document.documentElement; html.dataset.fokus = '';
+    const ikon = d => { const s = el('span', { style: 'display:contents' }); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; return s; };
+    const lamna = () => { if (document.fullscreenElement) document.exitFullscreen(); stang(); };
+    const val = (text, attr) => el('button', { type: 'button', className: 'pt-pill', ...attr }, text);
+    const hel = document.fullscreenEnabled ? val('Helskärm', { 'aria-pressed': !!document.fullscreenElement, onclick: () => { if (document.fullscreenElement) document.exitFullscreen(); else html.requestFullscreen().catch(() => {}); meny.open = false; } }) : null;
+    const meny = el('details', { className: 'fc-meny' }, el('summary', { className: 'fc-rund', title: 'Inställningar' }, el('span', { className: 'pt-dold' }, 'Inställningar'), ikon('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>')),
+      el('div', { className: 'fc-meny__ruta' }, el('p', {}, titel), el('div', { className: 'pt-pillar' },
+        val('Mörkt tema', { 'data-pt-tema': '', 'data-egen-ikon': '', 'aria-pressed': html.dataset.theme === 'dark' }), val('Större text', { 'data-pt-storlek': '', 'data-egen-ikon': '', 'aria-pressed': html.dataset.storlek === 'stor' }), hel, extra)));
+    const rad = el('div', { className: 'fc-fokusrad' }, stang ? el('button', { type: 'button', className: 'fc-rund', title: 'Avsluta', 'aria-label': 'Avsluta', onclick: lamna }, ikon('<path d="M6 6l12 12M18 6L6 18"/>')) : el('span', {}),
+      lagen.length > 1 ? el('div', { className: 'fc-lagen', role: 'group', 'aria-label': 'Läge' }, lagen.map(([k, namn]) => el('button', { type: 'button', 'aria-pressed': k === vald, onclick: () => { if (k !== vald) byt(k); } }, namn))) : el('b', {}, titel), meny);
+    const utanfor = e => { if (!meny.isConnected) { removeEventListener('click', utanfor); removeEventListener('keydown', utanfor); document.removeEventListener('fullscreenchange', bytt); return; } if (e.type === 'click' ? !meny.contains(e.target) : e.key === 'Escape') meny.open = false; };
+    const bytt = () => { if (hel) hel.setAttribute('aria-pressed', !!document.fullscreenElement); };
+    addEventListener('click', utanfor); addEventListener('keydown', utanfor); document.addEventListener('fullscreenchange', bytt);
+    app.replaceChildren(rad, el('div', { className: 'fc-fokus' }, scen));
+    const pa = rad.querySelector('.fc-lagen [aria-pressed="true"]'); if (pa) pa.parentNode.scrollLeft = pa.offsetLeft - pa.parentNode.offsetLeft - 60;   // många lägen får inte plats på mobilen
+    return scen;
+  }
+  const utanFokus = () => { delete document.documentElement.dataset.fokus; };
+
   /* ---------- Elevens sida: ett område eller en kortlek ----------
      Var eleven är ligger i history.state, så att webbläsarens bakåtknapp fungerar. */
-  function elevsida(app, omrade, m) {
+  function elevsida(app, omrade, m, hem) {   // hem är en länk tillbaka, om det finns något att gå tillbaka till
     const lekar = omrade.lekar.map((l, i) => ({ ...l, kort: l.kort.map(k => ({ ...k, lek: i, sprak: l.sprak })) })), alla = lekar.flatMap(l => l.kort), ensam = lekar.length === 1;
-    const ga = lage => { history.pushState({ fc: lage }, ''); rita(); scrollTo(0, 0); };
+    const ga = (lage, ersatt) => { history[ersatt ? 'replaceState' : 'pushState']({ fc: lage }, ''); rita(); scrollTo(0, 0); };
     const info = kort => { const n = m.attRepetera(kort).length; return antal(kort.length) + (n ? ', ' + n + ' att repetera i dag' : ''); };
     const bakat = (t, lage) => el('p', {}, knapp('← ' + t, () => ga(lage), 'fc-bakat'));
     function rita() {
       const { lek, ova } = (history.state && history.state.fc) || {}, l = lekar[ensam ? 0 : lek], kort = l ? l.kort : alla, namn = l ? (ensam ? l.namn || omrade.namn : l.namn) : omrade.namn;
-      if (ova) { const ruta = el('div', { className: 'fc-ovning' }); app.replaceChildren(bakat(namn, { lek }), ruta); ({ lar: ovaLar, quiz: ovaFlerval, prov: ovaProv }[ova] || ovaKort)(ruta, kort, m, () => ga({ lek })); return; }
+      utanFokus();
+      if (ova) { const ruta = fokus(app, { titel: namn, lagen: LAGEN, vald: ova, byt: k => ga({ lek, ova: k }, true), stang: () => ga({ lek }), scen: el('div', { className: 'fc-ovning' }) }); ({ lar: ovaLar, quiz: ovaFlerval, prov: ovaProv }[ova] || ovaKort)(ruta, kort, m, () => ga({ lek })); return; }
       const nolla = knapp('Börja om från början', () => { if (!nolla.dataset.saker) { nolla.dataset.saker = 1; nolla.textContent = 'Tryck igen för att nollställa det du minns'; } else { m.borjaOm(kort); rita(); } }, DIS + ' pt-knapp--liten');
-      app.replaceChildren(l && !ensam ? bakat(omrade.namn, {}) : '', huvud(namn, omrade.ak, (l ? '' : lekar.length + ' kortlekar, ') + info(kort), kort),
+      app.replaceChildren(l && !ensam ? bakat(omrade.namn, {}) : hem ? el('p', {}, hem) : '', huvud(namn, omrade.ak, (l ? '' : lekar.length + ' kortlekar, ') + info(kort), kort),
         l ? '' : el('h3', { className: 'fc-mellan' }, 'Öva blandat från allt'), satten(k => ga({ lek, ova: k })),
         ...(l ? [kortlista(kort, m)] : [el('h3', { className: 'fc-mellan' }, 'Eller ta en kortlek i taget'), el('div', { className: 'fc-lekar' }, lekar.map((x, i) => lekkort(x.namn, omrade.ak, [info(x.kort)], () => ga({ lek: i }))))]),
         kort.some(k => m.kan(k)) ? el('p', { className: 'fc-nolla' }, nolla) : '');
@@ -423,5 +448,5 @@ const KORT = (() => {
   const kortlista = (kort, m) => el('section', { className: 'pt-kort fc-alla' }, el('div', { className: 'fc-listhuvud' }, el('h3', {}, 'Alla kort'), el('span', { className: 'pt-muted' }, 'Du minns ' + kort.filter(k => m.kan(k)).length + ' av ' + kort.length)),
     el('ul', {}, kort.map(k => el('li', {}, el('span', { className: 'fc-bock' + (m.kan(k) ? ' ja' : ''), role: 'img', 'aria-label': m.kan(k) ? 'Minns' : 'Inte klar' }, m.kan(k) ? '✓' : ''), el('b', {}, iLista(k, 't')), el('span', {}, iLista(k, 'f'))))));
 
-  return { minne, ovaKort, ovaFlerval, ovaLar, ovaProv, fragaSvar, tavla, elevsida, huvud, satten, lekkort, matte, bild, fylld, iLista, uttal };
+  return { minne, ovaKort, ovaFlerval, ovaLar, ovaProv, fragaSvar, tavla, fokus, utanFokus, LAGEN, elevsida, huvud, satten, lekkort, matte, bild, fylld, iLista, uttal };
 })();
