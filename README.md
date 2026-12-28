@@ -34,7 +34,7 @@ Läraren klistrar in, drar dit eller väljer en bild. Den förminskas till högs
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=14`, och raden med `filmall.js` i `js/sidor.js`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=15`, och raden med `filmall.js` i `js/sidor.js`.
 Höj siffran på alla ställen när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Arbetsområden
@@ -64,7 +64,7 @@ Den som kan läsa koden i länken kan få fram svaren. Läget Prov är till för
 
 ## Ämnen
 
-Startsidan går att filtrera på årskurs och ämne. Ämnesvalet byggs av de ämnen som listorna har, så ett nytt ämne i `listor/standard.js` dyker upp av sig självt. Förkortningar som Ma, matte och bi görs om till hela namnet, se `AMNEN` i `js/minne.js`.
+Startsidan går att filtrera på årskurs och ämne. Knapparna byggs av de ämnen som listorna har, så ett nytt ämne i `listor/standard.js` dyker upp av sig självt. Förkortningar som Ma, matte och bi görs om till hela namnet, se `AMNEN` i `js/minne.js`.
 
 ## Uppläsning
 

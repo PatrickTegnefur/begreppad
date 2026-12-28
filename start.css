@@ -25,12 +25,10 @@
 @media(hover:hover){.st-filter button:not([aria-pressed="true"]):hover{background:var(--surface2)}}
 .st-filter button:active{transform:scale(.94)}
 .st-filter button[aria-pressed="true"]{color:var(--on-accent)}
-/* Ämnet är en rullista, så att den räcker hur många ämnen det än blir */
-.st-amne{position:relative;min-width:0;max-width:260px;height:58px;padding:0 44px 0 22px;border:0;border-radius:999px;appearance:none;-webkit-appearance:none;pointer-events:auto;cursor:pointer;color:var(--text);font:500 1.05rem var(--font-body);text-overflow:ellipsis;--pil:linear-gradient(45deg,transparent 50%,currentColor 50%) calc(100% - 25px) 50%/7px 7px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) calc(100% - 18px) 50%/7px 7px no-repeat;background:var(--pil),var(--surface);box-shadow:0 6px 24px rgba(16,14,40,.16);transition:height .25s,box-shadow .25s}
-.st-amne.vald{color:var(--on-accent);background:var(--pil),var(--accent)}
-.st-amne option{color:var(--text);background:var(--surface)}
-.pt .st-amne:focus-visible{outline:3px solid var(--text);outline-offset:2px}
-.fast .st-amne{height:48px;margin-top:4px;box-shadow:0 0 0 1px var(--border)}
+/* Ämnena står bredvid årskurserna. Blir de för många rullar raden i sidled. */
+.st-amne{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.st-filter button{flex:none}
+@media(min-width:1061px){.st-filterrad:not(.fast){padding-right:calc(16px + 340px)}}
 /* Den mörka markeringen glider till det valda filtret (flyttas i start.js) */
 .st-val{position:absolute;top:5px;bottom:5px;left:0;width:var(--b,0);border-radius:999px;background:var(--accent);transform:translateX(var(--x,0));transition:transform .4s cubic-bezier(.3,1.25,.5,1),width .3s,top .25s,bottom .25s}
 .fast .st-filter{margin-top:4px;padding:2px;box-shadow:0 0 0 1px var(--border)}
@@ -109,13 +107,20 @@
 @keyframes st-sida{from{opacity:0;transform:translateX(calc(var(--hall)*56px))}}
 @keyframes st-in{from{opacity:0;transform:translateY(26px)}}
 
+/* Smalare fönster: ämnena på en egen rad. När filtret har fäst blir det en enda rad som går att dra i sidled. */
+@media(max-width:1060px){
+  :root{--topp:318px}
+  .st-filterrad{flex-wrap:wrap}.st-amne{max-width:100%}
+  .st-filterrad.fast{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto;clip-path:inset(0 -100vw -30px)}
+  .fast .st-amne{flex:none;max-width:none;overflow:visible}
+}
+@media(min-width:701px) and (max-width:1060px){.st-figur{top:56px;right:40px}.st-filterrad:not(.fast){padding-right:320px}}
 @media(max-width:700px){
-  :root{--topp:340px}
+  :root{--topp:404px}
   .st-filterrad{margin-top:calc(22px + var(--rubrik)*1.2 + 8px)}
   .st-filterrad{gap:8px}
   .st-filter{gap:0}.st-filter button{padding:6px clamp(7px,2.9vw,14px);font-size:clamp(.8rem,3.6vw,1rem)}
-  .st-amne{flex:0 1 auto;padding:0 30px 0 14px;font-size:clamp(.8rem,3.6vw,1rem);--pil:linear-gradient(45deg,transparent 50%,currentColor 50%) calc(100% - 18px) 50%/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) calc(100% - 12px) 50%/6px 6px no-repeat}
-  .st-figur{right:calc(50% - 100px);top:148px;width:200px;height:122px}
+  .st-figur{right:calc(50% - 100px);top:212px;width:200px;height:122px}
   .st-sida{font-size:.95rem}.st-sida--bak{font-size:1.2rem}.st-sida img{height:64px}
   .st-direkt{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .pt .st-direkt a{gap:10px;padding:10px 12px;font-size:.95rem}

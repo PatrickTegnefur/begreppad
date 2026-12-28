@@ -54,25 +54,32 @@ function skapaStart({ $, app, el, AKT, arKort, anvandbara, ovningarFor, minst })
     try { const { id, k } = JSON.parse(localStorage.getItem(SENAST)), l = Minne.hitta(id); return l && lagenFor(l).includes(k) ? el('a', { href: lank(l, k) }, el('span', {}, 'Fortsätt med', el('b', {}, namnet(l) + ', ' + laget(k))), pil()) : null; } catch (e) { return null; }
   }
 
-  /* ---------- Filtret ---------- */
-  function markera() {
-    const v = $('st-filter').firstElementChild, b = $('st-filter').querySelector('[aria-pressed="true"]'); if (!b) return;
+  /* ---------- Filtren: årskurs och ämne, två likadana rader med knappar ---------- */
+  function markera(rad) {
+    const v = rad.firstElementChild, b = rad.querySelector('[aria-pressed="true"]'); if (!b) return;
     v.style.setProperty('--x', b.offsetLeft + 'px'); v.style.setProperty('--b', b.offsetWidth + 'px');
   }
+  const RADER = [$('st-filter'), $('st-amne')];
   const arFast = () => $('st-filterrad').classList.contains('fast'), tillRubriken = behavior => scrollBy({ top: $('st-valj').getBoundingClientRect().top - 136, behavior });
   let vantar;
-  function byt(nytt, nyttAmne = amne) {
-    if (nytt === val && nyttAmne === amne) { if (arFast()) tillRubriken(stillsam.matches ? 'instant' : 'smooth'); return; }
-    const fast = arFast(), lekar = $('st-lekar'); lekar.style.setProperty('--hall', Math.sign(nytt - val) || 1); val = nytt; amne = nyttAmne;
-    $('st-filter').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.ak === val)); markera(); lekar.classList.add('ut'); clearTimeout(vantar);
+  /* hall är åt vilket håll korten glider, 0 när inget ändras */
+  function byt(rad, knappen, hall) {
+    if (!hall) { if (arFast()) tillRubriken(stillsam.matches ? 'instant' : 'smooth'); return; }
+    const fast = arFast(), lekar = $('st-lekar'); lekar.style.setProperty('--hall', hall);
+    rad.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === knappen)); markera(rad); lekar.classList.add('ut'); clearTimeout(vantar);
+    if (rad.scrollWidth > rad.clientWidth) rad.scrollTo({ left: knappen.offsetLeft - (rad.clientWidth - knappen.offsetWidth) / 2, behavior: stillsam.matches ? 'instant' : 'smooth' });
     vantar = setTimeout(() => { lekar.classList.remove('ut'); lekar.classList.add('byt'); ritaKort(); if (fast) tillRubriken('instant'); }, stillsam.matches ? 0 : 160);
   }
   function ritaFilter() {
-    const ak = [7, 8, 9].filter(a => innehall().some(l => l.ak.includes(a))); if (!ak.includes(val)) val = 0;
-    const amnen = [...new Set(innehall().map(l => l.amne).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'sv')), s = $('st-amne'); if (!amnen.includes(amne)) amne = '';
-    s.hidden = amnen.length < 2; s.replaceChildren(...['', ...amnen].map(a => el('option', { value: a }, a || 'Alla ämnen'))); s.value = amne; s.onchange = () => { s.classList.toggle('vald', !!s.value); byt(val, s.value); }; s.classList.toggle('vald', !!amne);
-    $('st-filter').replaceChildren(el('span', { className: 'st-val' }), ...[0, ...ak].map(a => el('button', { type: 'button', 'data-ak': a, 'aria-pressed': a === val, onclick: () => byt(a) }, a ? 'Åk ' + a : 'Alla')));
-    markera();
+    const allt = innehall(), ak = [0, ...[7, 8, 9].filter(a => allt.some(l => l.ak.includes(a)))], amnen = ['', ...[...new Set(allt.map(l => l.amne).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'sv'))];
+    if (!ak.includes(val)) val = 0; if (!amnen.includes(amne)) amne = '';
+    const fyll = (rad, varden, valt, namn, satt) => {
+      rad.replaceChildren(el('span', { className: 'st-val' }), ...varden.map((v, i) => el('button', { type: 'button', 'aria-pressed': v === valt, onclick: e => byt(rad, e.currentTarget, Math.sign(i - varden.indexOf(satt(v)))) }, namn(v))));
+      rad.hidden = varden.length < 3; markera(rad);
+    };
+    /* satt() byter värdet och ger tillbaka det som gällde innan */
+    fyll(RADER[0], ak, val, a => a ? 'Åk ' + a : 'Alla', v => { const fore = val; val = v; return fore; });
+    fyll(RADER[1], amnen, amne, a => a || 'Alla ämnen', v => { const fore = amne; amne = v; return fore; });
   }
 
   /* ---------- Den levande figuren: korten breds ut och det främsta vänds. Den stannar sedan, och ett tryck visar nästa kort. ---------- */
@@ -98,7 +105,7 @@ function skapaStart({ $, app, el, AKT, arKort, anvandbara, ovningarFor, minst })
     figur.classList.remove('ut'); sen(nyttKort, 300); sen(() => figur.classList.add('ut'), 420);
   };
 
-  new ResizeObserver(markera).observe($('st-filter'));
+  const storlek = new ResizeObserver(() => RADER.forEach(markera)); RADER.forEach(r => storlek.observe(r));
   const banner = document.querySelector('.pt-banner'), rullat = () => { banner.classList.toggle('skrollad', scrollY > 2); if (!ruta.hidden) $('st-filterrad').classList.toggle('fast', $('st-filterrad').getBoundingClientRect().top < 59); };
   addEventListener('scroll', rullat, { passive: true });
 
