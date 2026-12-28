@@ -1,5 +1,5 @@
 /* Flashcards: Kort (vänd och skatta dig själv), Lär (flerval, sedan skriva svaret) och elevens sida.
-   Filen klarar sig utan resten av begreppAD, för den ligger också i html-filerna som läraren ger till elever.
+   Filen klarar sig utan resten av pluggAD, för den ligger också i html-filerna som läraren ger till elever.
    Ändrar du något här eller i kort.css: kör bygg/filmall.py, så att html-filerna får samma ändring.
 
    Ett kort:      { id, t: begrepp eller fråga (framsidan), f: förklaring eller svar (baksidan), lek }

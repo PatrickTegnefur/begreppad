@@ -1,4 +1,4 @@
-/* begreppAD: det som behövs utöver PT Design 2.0 (pt.css) */
+/* pluggAD: det som behövs utöver PT Design 2.0 (pt.css) */
 [hidden]{display:none!important}
 .falt{width:100%;min-width:0;min-height:44px;padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:300 1rem/1.4 var(--font-body)}
 textarea.falt{resize:vertical;field-sizing:content}

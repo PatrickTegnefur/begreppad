@@ -26,7 +26,7 @@ function antalOrd(t) {
   const { langder, brott } = delar(t), ord = Object.values(brott).includes('ord');
   return langder.length < 2 ? '' : ' (' + (ord ? langder.length + ' ord' : 'med bindestreck') + ': ' + langder.join('\u00a0+\u00a0') + ')';
 }
-/* Klasser för rutan där bokstav nummer i ligger, se .gr- i begreppad.css */
+/* Klasser för rutan där bokstav nummer i ligger, se .gr- i pluggad.css */
 const grans = (o, i) => { const b = delar(o.t).brott[i]; return b ? ' gr-' + b + (o.h ? '-v' : '-l') : ''; };
 const GRANSTEXT = 'En tjock linje visar var ett nytt ord börjar.';
 

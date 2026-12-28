@@ -4,6 +4,7 @@
    En lista: { id, namn, amne, omrade, ak: [7, 8], ord: [{ id, t: begrepp eller fråga, f: förklaring eller svar, tb: bild till t, fb: bild till f }] }
    Varje begrepp har ett fast id. Elevens självskattning ska följa med även om förklaringen ändras. */
 const Minne = (() => {
+  /* Verktyget hette begreppAD först. Namnen i webbläsarens minne ändras aldrig, för då försvinner allas listor och framsteg. */
   const NYCKEL = 'begreppad-listor', SPARAD = 'begreppad-senast-till-fil', GAMLA = 'pt-korsord-amnesbanker';
   const nyttId = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const text = v => typeof v === 'string' || typeof v === 'number' ? String(v).trim() : '';

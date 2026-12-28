@@ -48,7 +48,7 @@ function spara() { if (!Minne.spara()) sag('Webbläsaren kunde inte spara. Spara
 /* ---------- Fil ---------- */
 const tillFil = (listor, namn) => laddaNer(Minne.filtext(listor), namn, 'json', 'application/json');
 async function laddaNer(data, namn, andelse, type) {
-  const filename = (namn.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'begreppslista') + '.' + andelse;
+  const filename = (namn.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'lista') + '.' + andelse;
   if (window.claude && claude.use) {   // bara i förhandsvisningen
     const d = await claude.use('downloads');
     if (!d) { sag('Filen kan inte sparas i förhandsvisningen.'); return false; }
@@ -60,7 +60,7 @@ async function laddaNer(data, namn, andelse, type) {
 }
 /* Flashcards som en html-fil: fungerar utan nät och utan den här sidan. Mallen är stor och hämtas först när den behövs. */
 async function kortfil(paket) {
-  if (!window.FILMALL) try { await new Promise((ja, nej) => document.head.append(el('script', { src: 'js/filmall.js?v=9', onload: ja, onerror: nej }))); } catch (e) { return sag('Filen kunde inte göras. Kontrollera nätet och prova igen.'); }
+  if (!window.FILMALL) try { await new Promise((ja, nej) => document.head.append(el('script', { src: 'js/filmall.js?v=10', onload: ja, onerror: nej }))); } catch (e) { return sag('Filen kunde inte göras. Kontrollera nätet och prova igen.'); }
   const data = JSON.stringify(paket).replace(/</g, '\\u003c');   // så att text på ett kort aldrig kan avsluta skriptet i filen
   if (await laddaNer(FILMALL.replace('"KORTLEKARNA"', () => data), paket.namn, 'html', 'text/html')) sag('Filen är sparad. Dela den med eleverna, till exempel i Teams.');
 }
@@ -74,7 +74,7 @@ function berattaTillagda({ nya, fanns, utanBilder }) {
 $('fil').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   const listor = Minne.tolka(await f.text()); e.target.value = '';
-  if (!listor) return sag('Filen gick inte att läsa. Välj en fil som är sparad från begreppAD eller gamla korsordet.');
+  if (!listor) return sag('Filen gick inte att läsa. Välj en fil som är sparad från pluggAD eller gamla korsordet.');
   const r = await Minne.laggTill(listor); sidan(); berattaTillagda(r);
 };
 
@@ -105,7 +105,7 @@ function sidaListor() {
   const senast = Minne.senastTillFil, gamla = Minne.gamla().length;
   app.replaceChildren(...[
     el('div', { className: 'topprad' },
-      el('div', {}, el('h2', {}, 'Välj en begreppslista'), el('p', {}, 'Gör sedan flashcards, korsord eller andra övningar av den.')),
+      el('div', {}, el('h2', {}, 'Välj en lista'), el('p', {}, 'Gör sedan flashcards, korsord eller andra övningar av den.')),
       el('div', { className: 'filter' }, el('div', { className: 'pt-pillar', role: 'group', 'aria-label': 'Visa årskurs' }, [0, 7, 8, 9].map(a => pill(a ? 'Åk ' + a : 'Alla', filter === a, () => { filter = a; sidan(); }))),
         amnen.length > 1 && el('div', { className: 'pt-pillar', role: 'group', 'aria-label': 'Visa ämne' }, ['', ...amnen].map(a => pill(a || 'Alla ämnen', amnesval === a, () => { amnesval = a; sidan(); }))))),
     omraden.length ? [el('div', { className: 'grupp' }, el('h3', {}, 'Arbetsområden'), el('span', { className: 'liten' }, 'Flera listor som eleverna kan öva på samtidigt.')),
@@ -115,7 +115,7 @@ function sidaListor() {
     el('div', { className: 'pt-knapprad' },
       knapp('Ny lista', () => { ga('lista', Minne.ny()); $('namn').focus(); }),
       knapp('Öppna fil', () => $('fil').click(), SEK),
-      Minne.mina.length > 0 && knapp('Spara mina listor till fil', async () => { if (await tillFil(Minne.mina, 'mina-begreppslistor')) { Minne.markeraSparad(); sidan(); } }, SEK),
+      Minne.mina.length > 0 && knapp('Spara mina listor till fil', async () => { if (await tillFil(Minne.mina, 'mina-listor')) { Minne.markeraSparad(); sidan(); } }, SEK),
       gamla > 0 && knapp('Hämta från gamla korsordet', oppnaHamta, SEK)),
     el('div', { className: 'grupp' }, el('h3', {}, 'Standardlistor'), el('span', { className: 'liten' }, 'Färdiga att använda. Kopiera en om du vill ändra i den.')),
     std.length ? nat(std) : tomt('Inga standardlistor för det valet.')].flat());
@@ -182,7 +182,7 @@ function sidaLista(l) {
           : knapp('Kopiera till mina listor', async () => { ga('lista', await Minne.kopiera(l)); sag('Kopian ligger bland dina listor och går att ändra.'); }, SEK))),
       el('aside', { className: 'sida' },
         el('div', { className: 'pt-kort' }, el('h3', {}, 'Gör en övning'), ovningar),
-        el('div', { className: 'pt-kort' }, el('h3', {}, 'Dela listan med en kollega'), el('p', { className: 'liten' }, 'Kollegan väljer Öppna fil i begreppAD och får en egen kopia.'), knapp('Spara listan till fil', () => tillFil([l], l.namn), SEK),
+        el('div', { className: 'pt-kort' }, el('h3', {}, 'Dela listan med en kollega'), el('p', { className: 'liten' }, 'Kollegan väljer Öppna fil i pluggAD och får en egen kopia.'), knapp('Spara listan till fil', () => tillFil([l], l.namn), SEK),
           min && knapp('Ta bort listan', () => { const angra = Minne.taBort(l); ga('listor'); sag((l.namn || 'Listan') + ' togs bort.', () => { angra(); sidan(); }); }, DIS)))));
   rita();
 }
@@ -306,7 +306,7 @@ function sidaOmrade(o) {
       el('h3', { className: 'fc-mellan' }, 'Listorna i området'), el('div', { className: 'fc-lekar' }, o.lekar.map(l => KORT.lekkort(l.namn || 'Utan namn', l.ak, [Minne.arEgen(l) ? 'Din lista' : 'Standardlista', anvandbara(l).length + ' kort'], () => ga('lista', l)))),
       el('div', { className: 'pt-knapprad', style: 'margin-top:32px' }, knapp('Ny lista i området', () => { ga('lista', Minne.ny({ amne: o.amne, omrade: o.namn, ak: [...o.ak] })); $('namn').focus(); }, SEK))),
     el('aside', { className: 'sida' }, kort.length ? kortelev(paketFor(o.namn, o.ak, o.lekar)) : '',
-      el('div', { className: 'pt-kort' }, el('h3', {}, 'Dela området med en kollega'), el('p', { className: 'liten' }, 'Kollegan väljer Öppna fil i begreppAD och får egna kopior av alla listor i området.'), knapp('Spara området till fil', () => tillFil(o.lekar, o.namn), SEK)))));
+      el('div', { className: 'pt-kort' }, el('h3', {}, 'Dela området med en kollega'), el('p', { className: 'liten' }, 'Kollegan väljer Öppna fil i pluggAD och får egna kopior av alla listor i området.'), knapp('Spara området till fil', () => tillFil(o.lekar, o.namn), SEK)))));
 }
 
 /* Kortet där läraren hämtar elevlänken. adress() räknas ut först vid klicket, så att rätt variant följer med. */
