@@ -133,6 +133,7 @@ OVNINGAR.ordgomma = (ruta, ord, el, knapp, { variant, minne } = {}) => {
 OVNINGAR.flashcards = (ruta, ord, el, knapp, { minne } = {}) => KORT.ovaKort(ruta, ord, minne || KORT.minne(false));
 OVNINGAR.lar = (ruta, ord, el, knapp, { minne } = {}) => KORT.ovaLar(ruta, ord, minne || KORT.minne(false));
 OVNINGAR.quiz = (ruta, ord, el, knapp, { minne } = {}) => KORT.ovaFlerval(ruta, ord, minne || KORT.minne(false));
+OVNINGAR.prov = (ruta, ord, el, knapp, { minne } = {}) => KORT.ovaProv(ruta, ord, minne || KORT.minne(false));
 
 /* ---------- Bokstavsmix: en omgång som går att fortsätta på ---------- */
 function omgang(ord, minne) {

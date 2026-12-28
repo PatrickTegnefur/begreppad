@@ -14,7 +14,7 @@ Verktyget hette först begreppAD. Den gamla adressen skickar vidare (mappen `beg
 | `js/bilder.js` | Förminskar bilder innan de sparas på ett kort |
 | `js/inklistring.js` | Gör om text från Word, pdf, Excel och OneNote till kort |
 | `js/sidor.js` | Sidorna: alla listor, en lista, en övning |
-| `js/kort.js`, `kort.css` | Kort, Flerval, Lär och elevens sida |
+| `js/kort.js`, `kort.css` | Kort, Flerval, Lär, Prov, uppläsning och elevens sida |
 | `js/ovningar.js` | De andra övningarna |
 | `js/filmall.js` | Mall för html-filen till eleverna. Byggs av `bygg/filmall.py`, ändra inte för hand |
 | `js/utskrift.js` | Arbetsblad, kort att klippa ut och facit på A4 |
@@ -33,7 +33,7 @@ Läraren klistrar in, drar dit eller väljer en bild. Den förminskas till högs
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=11`, och raden med `filmall.js` i `js/sidor.js`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=12`, och raden med `filmall.js` i `js/sidor.js`.
 Höj siffran på alla ställen när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Arbetsområden
@@ -59,7 +59,11 @@ Sidan har en spärr (Content-Security-Policy) som stoppar försök att skicka up
 
 Hela övningen ligger i länken efter `#`, och den delen skickas aldrig till någon server. Korsord och ordgömma har sin layout i länken, så alla elever får samma.
 Elevens framsteg sparas i elevens webbläsare, utan namn. Flashcards sparas per begrepp (`begreppad-steg`) och följer med mellan länkar. Den gamla självskattningen (`begreppad-skattning`) läses in första gången.
-Den som kan läsa koden i länken kan få fram svaren, så verktyget passar övning bättre än prov.
+Den som kan läsa koden i länken kan få fram svaren. Läget Prov är till för att eleven ska testa sig själv, inte för bedömning.
+
+## Uppläsning
+
+Korten läses upp med röster som finns på elevens enhet, utan nät och utan AI-tjänster. Webbläsarens röster på nätet används aldrig, för de skulle skicka texten till en server (`localService` i `js/kort.js`). Är ämnet engelska, tyska, franska eller spanska läses den ena sidan på språket, och läraren väljer vilken i listan.
 Flashcards har egna, komprimerade länkar som börjar med `z.` (`kortlank` och `lasKortlank`).
 Ändra inte formen på länkarna (`lank`, `lasLank`, `kortlank` och `lasKortlank` i `js/minne.js`) utan att gamla länkar fortfarande går att öppna.
 

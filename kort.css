@@ -20,7 +20,7 @@
 @media(hover:hover){.fc-bunt:hover .fc-bunt__in{transform:rotateX(28deg) rotateZ(-10deg)}}
 
 /* Kort och Lär */
-.fc-satten{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px}
+.fc-satten{display:grid;gap:16px;grid-template-columns:1fr 1fr;margin-bottom:16px}
 .fc-satt{display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:center;padding:20px;border:0;border-radius:var(--radius-md);background:var(--accent);color:var(--on-accent);text-align:left;font:300 .95rem/1.4 var(--font-body);cursor:pointer;transition:transform .25s var(--studs)}
 .fc-satt svg{grid-row:span 2;width:40px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 .fc-satt b{font:700 1.3rem/1.2 var(--font-head)}
@@ -127,6 +127,27 @@
 @keyframes fc-fel{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 @keyframes fc-visa{50%{transform:scale(1.03)}}
 @media(prefers-reduced-motion:reduce){.fc-alt,.fc-alt::after{animation:none!important;transition:none}}
+/* Uppläsning: högtalaren i hörnet på kortet */
+.fc-ovning .pt-kort{position:relative}
+.fc-lasare{position:absolute;top:10px;right:10px;z-index:7;display:flex;flex-direction:row-reverse;align-items:flex-start;gap:8px;max-width:calc(100% - 20px);pointer-events:none}
+.fc-las{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1.5px solid var(--border);border-radius:50%;background:var(--surface);color:var(--text);cursor:pointer;pointer-events:auto}
+.fc-las svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.fc-las[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.fc-las__info{padding:10px 14px;border-radius:var(--radius-sm);background:var(--accent);color:var(--on-accent);font:400 .85rem/1.45 var(--font-body);text-align:left}
+.fc-ovning .pt-kort>.fc-lasare+.fc-fraga{padding-inline:48px}
+
+/* Prov: svaret markeras men rättas inte förrän i slutet */
+.fc-segment--prov button{flex:1;padding:10px 0;margin:-10px 0;border:0;background:none;cursor:pointer}.fc-segment--prov i{display:block}.fc-segment .svarad{background:var(--accent)}
+.fc-segment--prov .nu{background:var(--muted);outline:2px solid var(--muted);outline-offset:2px}
+.pt .fc-provnr{margin:4px 48px 0;text-align:center;color:var(--muted);font-size:.9rem}
+.pt .fc-provinfo{min-height:1.5em;margin:12px 0 0;text-align:center}
+.fc-alt.fc-vald{color:#100e28;box-shadow:0 0 0 3px var(--accent)}
+.fc-alt.fc-vald::after{clip-path:inset(0)!important}
+.fc-harvalt .fc-alt:not(.fc-vald){opacity:.65}
+.fc-facitlista{list-style:none;margin:0 0 20px;padding:0}
+.fc-facitlista li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--border);overflow-wrap:break-word}
+.pt .fc-facitlista p{margin:4px 0 0}
+.fc-provmark{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--correct-soft);color:var(--correct);font-weight:700}.nej .fc-provmark{background:var(--wrong-soft);color:var(--wrong)}
 .fc-skriv{display:flex;gap:10px}.fc-skriv .pt-svar{flex:1;width:auto;min-width:0;text-align:left;padding-left:14px}
 .fc-falt{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:300 1rem/1.5 var(--font-body);resize:vertical}
 .fc-facit{margin-top:12px;padding:14px 16px;border-radius:var(--radius-sm);background:var(--surface2)}.pt .fc-facit p{margin:4px 0 0}
