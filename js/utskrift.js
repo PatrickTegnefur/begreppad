@@ -1,5 +1,6 @@
 /* Utskrift: gör färdiga A4-blad av en övning.
    UTSKRIFT.skriv(övning, namn, ord, variant, { facit, alt }) lägger bladen i #papper och öppnar utskriften.
+   UTSKRIFT.bladen(...) gör samma sak utan att skriva ut, för förhandsvisningen på sidan #skrivut.
    Varje blad är exakt en sida. Innehållet mäts, så att inget hamnar mitt i ett sidbyte. */
 const UTSKRIFT = (() => {
   const { blanda, rena, franVariant, delar, antalOrd, grans, GRANSTEXT } = HJALP, MM = 96 / 25.4, BREDD = 182;   // 210 mm minus marginaler
@@ -72,7 +73,7 @@ const UTSKRIFT = (() => {
       if (facit) facitlista(namn, ko.map((o, i) => BOKST[val[i].indexOf(o)] + ', ' + o.t));
       return;
     }
-    const delar = []; for (let i = 0; i < ko.length; i += 10) delar.push(ko.slice(i, i + 10));
+    const per = ko.some(o => o.bild) ? 6 : 10, delar = []; for (let i = 0; i < ko.length; i += per) delar.push(ko.slice(i, i + per));   // en del får plats på ett blad, bilder tar mer plats
     if (delar.length > 1 && delar[delar.length - 1].length < 3) { const sist = delar.pop(), fore = delar.pop(), alla = [...fore, ...sist], m = Math.ceil(alla.length / 2); delar.push(alla.slice(0, m), alla.slice(m)); }
     const hoger = delar.map(d => blanda(d));
     fyll(namn, 'Skriv bokstaven för rätt svar i rutan.', true, delar.map((d, n) => e('div', '', delar.length > 1 ? e('h2', '', 'Del ' + (n + 1)) : null, e('div', 'matcha', e('div', '', d.map((o, i) => e('p', '', e('i', 'box stor2'), e('span', '', i + 1 + '. ', fraga(o))))), e('div', 'svarsida', hoger[n].map((o, i) => e('p', '', e('b', '', BOKST[i] + '  '), e('span', '', KORT.matte(o.t)))))))), '');
@@ -122,10 +123,13 @@ const UTSKRIFT = (() => {
 
   function rensa() { papper().replaceChildren(); document.body.classList.remove('har-blad'); }
   function gor(k, namn, ord, variant, val) { rensa(); BLAD[k](namn, ord, variant, val); document.body.classList.add('har-blad'); }
-  function skriv(...a) {
+  /* Gör bladen och ger tillbaka dem när de är klara */
+  async function bladen(...a) {
     gor(...a);
-    const bilder = [...papper().querySelectorAll('img')].map(b => b.decode().catch(() => {}));
-    Promise.all(bilder).then(() => { papper().querySelectorAll('.dubbel .pkort, .vik .pkort').forEach(krymp); window.print(); });   // bilderna har ingen storlek förrän de är lästa
+    await Promise.all([...papper().querySelectorAll('img')].map(b => b.decode().catch(() => {})));   // bilderna har ingen storlek förrän de är lästa
+    papper().querySelectorAll('.dubbel .pkort, .vik .pkort').forEach(krymp);
+    return [...papper().children];
   }
-  return { skriv, gor, rensa, VAL, harFacit: k => k !== 'flashcards' };
+  const skriv = (...a) => bladen(...a).then(() => window.print());
+  return { skriv, bladen, gor, rensa, VAL, harFacit: k => k !== 'flashcards' };
 })();

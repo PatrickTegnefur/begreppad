@@ -33,7 +33,8 @@ function skapaStart({ $, app, el, AKT, arKort, anvandbara, ovningarFor, minst })
     bild.innerHTML = falt(i); bild.append(el('i', {}), omslag(kort));
     return el('article', { className: 'st-lek st-in', style: '--i:' + nr }, bild, el('div', { className: 'st-text' }, el('h4', {}, el('a', { href: lank(l), style: 'color:inherit;text-decoration:none' }, namnet(l))),
       el('p', {}, [l.ak.map(a => 'Åk ' + a).join(', '), l.amne, kort.length + ' kort', !l.lekar && Minne.arEgen(l) && 'din egen'].filter(Boolean).join(' · '), rep ? el('b', {}, ' · ' + rep + ' att repetera i dag') : null),
-      el('div', { className: 'st-valen' }, lagenFor(l).map(k => el('a', { href: lank(l, k) }, el('span', { className: 'pt-dold' }, namnet(l) + ': '), laget(k))))));
+      el('div', { className: 'st-valen' }, lagenFor(l).map(k => el('a', { href: lank(l, k) }, el('span', { className: 'pt-dold' }, namnet(l) + ': '), laget(k))),
+        (() => { const a = el('a', { className: 'st-skriv', href: '#skrivut/' + l.id, title: 'Skriv ut', 'aria-label': 'Skriv ut ' + namnet(l) }); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z"/></svg>'; return a; })())));
   }
   function ritaKort() {
     const allt = innehall(), minne = KORT.minne(true);
