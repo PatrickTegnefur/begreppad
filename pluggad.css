@@ -134,7 +134,9 @@ dialog.bred{width:min(1000px,calc(100% - 32px))}
 .blad .namnrad{display:flex;gap:2mm;align-items:end;margin-bottom:6mm!important}
 .namnrad i{flex:1;border-bottom:.75pt solid #000}.namnrad i.kort{flex:0 0 32mm}
 .blad .yta{flex:1;min-height:0;overflow:hidden}
-.blad footer{padding-top:3mm;font-size:8pt;color:#444;text-align:center}
+.blad footer{display:flex;justify-content:center;align-items:center;gap:2.5mm;padding-top:3mm;font:600 8.5pt/1 var(--font-head);color:#000}
+.blad footer img{height:5.5mm}
+.blad.dubbel footer{position:absolute;left:0;right:0;bottom:7mm;padding:0}
 .blad .prad{margin-bottom:1.6mm!important;line-height:1.35}
 .par{display:grid;grid-template-columns:1fr 1fr;gap:0 10mm}
 .blad .pfraga{padding-bottom:6mm}

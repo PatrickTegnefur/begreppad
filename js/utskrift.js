@@ -7,13 +7,17 @@ const UTSKRIFT = (() => {
   const papper = () => document.getElementById('papper');
   const e = (tagg, klass, ...barn) => { const x = document.createElement(tagg); if (klass) x.className = klass; x.append(...barn.flat().filter(b => b != null)); return x; };
 
+  /* Längst ner på bladen: skolans fågel, pluggAD och PT-loggan */
+  const bildfil = namn => { const b = e('img'); b.src = 'bilder/' + namn; b.alt = ''; return b; };
+  const emblem = () => e('footer', '', bildfil('ad-fagel-svart.svg'), e('span', '', 'pluggAD'), bildfil('pt-logo-svart.svg'));
+
   /* Ett tomt blad med rubrik. Ger tillbaka ytan att fylla. */
   function blad(titel, info, namnrad) {
-    const yta = e('div', 'yta'), fagel = e('img'); fagel.src = 'bilder/ad-fagel.png'; fagel.alt = '';
+    const yta = e('div', 'yta'), fagel = bildfil('ad-fagel.png');
     papper().append(e('section', 'blad',
       namnrad ? e('p', 'namnrad', e('span', '', 'Namn:'), e('i'), e('span', '', 'Klass:'), e('i', 'kort')) : null,
       e('header', '', e('div', '', e('h1', '', titel), info ? e('p', '', info) : null), fagel), yta,
-      e('footer', '', 'pluggAD')));
+      emblem()));
     return yta;
   }
   const full = yta => yta.scrollHeight > yta.clientHeight + 1;
@@ -105,7 +109,7 @@ const UTSKRIFT = (() => {
   function flashcards(namn, ord, variant, { alt, marke }) {
     const bildkort = (o, t) => { const k = kortMedBild(o, t), m = marke && marke(o); if (m) k.append(e('small', 'kortlek', m)); return k; };
     if (!alt) {
-      const sida = (klass, text, celler) => { const s = e('section', 'blad dubbel ' + klass, e('p', '', text), e('div', 'tio', celler)); papper().append(s); s.querySelectorAll('.pkort').forEach(krymp); };
+      const sida = (klass, text, celler) => { const s = e('section', 'blad dubbel ' + klass, e('p', '', text), e('div', 'tio', celler), klass === 'fram' ? emblem() : null); papper().append(s); s.querySelectorAll('.pkort').forEach(krymp); };
       for (let i = 0; i < ord.length; i += 10) {
         const del = ord.slice(i, i + 10), bak = [];
         for (let j = 0; j < del.length; j += 2) bak.push(del[j + 1] ? bildkort(del[j + 1], false) : e('div'), bildkort(del[j], false));
