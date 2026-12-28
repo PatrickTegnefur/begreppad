@@ -3,7 +3,7 @@
    UTSKRIFT.bladen(...) gör samma sak utan att skriva ut, för förhandsvisningen på sidan #skrivut.
    Varje blad är exakt en sida. Innehållet mäts, så att inget hamnar mitt i ett sidbyte. */
 const UTSKRIFT = (() => {
-  const { NIVAER, nivatext, blanda, rena, franVariant, delar, antalOrd, grans, GRANSTEXT } = HJALP, MM = 96 / 25.4, BREDD = 182;   // 210 mm minus marginaler
+  const { NIVAER, nivatext, blanda, rena, franVariant, delar, antalOrd, grans, GRANSTEXT } = HJALP, MM = 96 / 25.4, BREDD = 182;   // 210 mm minus marginaler. Rutnät räknas på BREDD - 1, så att ramen får plats
   const papper = () => document.getElementById('papper');
   const e = (tagg, klass, ...barn) => { const x = document.createElement(tagg); if (klass) x.className = klass; x.append(...barn.flat().filter(b => b != null)); return x; };
 
@@ -39,7 +39,7 @@ const UTSKRIFT = (() => {
     const rita = (c, svar) => { const celler = []; for (let y = 0; y < k.h; y++) for (let x = 0; x < k.w; x++) { const q = x + ',' + y; celler.push(bokstav[q] ? e('div', 'r' + gr[q], nr[q] ? e('small', '', nr[q]) : null, svar ? bokstav[q] : null) : e('div')); } return rutnat('pkors', k.w, c, celler); };
     const led = () => e('div', 'pled', [true, false].map(h => e('div', '', e('h2', '', h ? 'Vågrätt' : 'Lodrätt'), k.lagda.filter(o => o.h === h).map(o => e('p', 'prad', e('b', '', o.nr + '. '), o.f + antalOrd(o.t))))));
     const yta = blad(namn, info, true), l = led(); yta.append(l);
-    const plats = (yta.clientHeight - l.offsetHeight) / MM - 8, delat = Math.min(11, BREDD / k.w, plats / k.h);
+    const plats = (yta.clientHeight - l.offsetHeight) / MM - 8, delat = Math.min(11, (BREDD - 1) / k.w, plats / k.h);
     if (delat >= 7) yta.prepend(rita(delat));
     else {   // förklaringarna får ett eget blad, så att rutorna går att skriva i
       l.remove(); yta.append(rita(Math.min(13, (BREDD - 1) / k.w, (yta.clientHeight / MM - 8) / k.h)));
@@ -55,7 +55,7 @@ const UTSKRIFT = (() => {
     const rita = (c, svar) => rutnat('pgom', N, c, g.map((b, i) => e('span', svar ? (losta.has(i) ? 'ja' : 'nej') : '', b)));
     const yta = blad(namn, 'Ordgömma. ' + nivatext(variant), true);
     const l = alt ? e('div', 'fraglista', ord.map(o => e('div', 'pfraga', e('p', '', o.f), e('i', 'linje')))) : e('div', 'kryss', ord.map(o => e('span', '', o.t)));
-    yta.append(l); const c = Math.min(12, BREDD / N, ((yta.clientHeight - l.offsetHeight) / MM - 8) / N);
+    yta.append(l); const c = Math.min(12, (BREDD - 1) / N, ((yta.clientHeight - l.offsetHeight) / MM - 8) / N);
     if (c >= 7) yta.prepend(rita(c));
     else { l.remove(); yta.append(rita(Math.min(12, (BREDD - 1) / N, (yta.clientHeight / MM - 8) / N))); fyll(namn, alt ? 'Förklaringar' : 'Ord att hitta', false, [...l.children], alt ? 'fraglista' : 'kryss'); }
     if (facit) { const f = blad('Facit: ' + namn, 'Ordgömma', false); const svar = alt ? e('p', 'prad', ord.map(o => o.t).join(', ')) : ''; f.append(svar); f.prepend(rita(Math.min(10, (BREDD - 1) / N, ((f.clientHeight - (svar.offsetHeight || 0)) / MM - 9) / N), true)); }
