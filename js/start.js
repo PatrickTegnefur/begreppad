@@ -9,7 +9,7 @@ function skapaStart({ $, app, el, AKT, arKort, anvandbara, ovningarFor, minst })
   const pil = () => { const s = el('span', { style: 'display:contents' }); s.innerHTML = '<svg class="st-pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>'; return s.firstChild; };
   const lank = (l, k) => '#plugga/' + l.id + (k ? '/' + k : '');
   const namnet = l => l.namn || 'Utan namn', laget = k => k === 'flashcards' ? 'Kort' : AKT[k][0];
-  let val = 0;
+  let val = 0, amne = '';   // vald årskurs (0 är alla) och valt ämne ('' är alla)
 
   /* Listor som hör till ett arbetsområde visas tillsammans som ett kort */
   function innehall() {
@@ -37,8 +37,9 @@ function skapaStart({ $, app, el, AKT, arKort, anvandbara, ovningarFor, minst })
   }
   function ritaKort() {
     const allt = innehall(), minne = KORT.minne(true);
-    $('st-direktruta').hidden = val !== 0;   // den som filtrerar vill se korten direkt
-    $('st-lekar').replaceChildren(...allt.filter(l => !val || l.ak.includes(val)).map((l, nr) => bildkort(l, allt.indexOf(l), nr, minne)));
+    $('st-direktruta').hidden = val !== 0 || !!amne;   // den som filtrerar vill se korten direkt
+    const visas = allt.filter(l => (!val || l.ak.includes(val)) && (!amne || l.amne === amne));
+    $('st-lekar').replaceChildren(...(visas.length ? visas.map((l, nr) => bildkort(l, allt.indexOf(l), nr, minne)) : [el('p', { className: 'pt-muted' }, 'Det finns inga kortlekar i ' + amne.toLowerCase() + ' för åk ' + val + ' än.')]));
   }
   function ritaDirekt() {
     const alla = [...Minne.standard, ...Minne.mina].filter(l => anvandbara(l).length >= 4), slump = alla[Math.random() * alla.length | 0];
@@ -60,14 +61,16 @@ function skapaStart({ $, app, el, AKT, arKort, anvandbara, ovningarFor, minst })
   }
   const arFast = () => $('st-filterrad').classList.contains('fast'), tillRubriken = behavior => scrollBy({ top: $('st-valj').getBoundingClientRect().top - 136, behavior });
   let vantar;
-  function byt(nytt) {
-    if (nytt === val) { if (arFast()) tillRubriken(stillsam.matches ? 'instant' : 'smooth'); return; }
-    const fast = arFast(), lekar = $('st-lekar'); lekar.style.setProperty('--hall', Math.sign(nytt - val)); val = nytt;
+  function byt(nytt, nyttAmne = amne) {
+    if (nytt === val && nyttAmne === amne) { if (arFast()) tillRubriken(stillsam.matches ? 'instant' : 'smooth'); return; }
+    const fast = arFast(), lekar = $('st-lekar'); lekar.style.setProperty('--hall', Math.sign(nytt - val) || 1); val = nytt; amne = nyttAmne;
     $('st-filter').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.ak === val)); markera(); lekar.classList.add('ut'); clearTimeout(vantar);
     vantar = setTimeout(() => { lekar.classList.remove('ut'); lekar.classList.add('byt'); ritaKort(); if (fast) tillRubriken('instant'); }, stillsam.matches ? 0 : 160);
   }
   function ritaFilter() {
     const ak = [7, 8, 9].filter(a => innehall().some(l => l.ak.includes(a))); if (!ak.includes(val)) val = 0;
+    const amnen = [...new Set(innehall().map(l => l.amne).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'sv')), s = $('st-amne'); if (!amnen.includes(amne)) amne = '';
+    s.hidden = amnen.length < 2; s.replaceChildren(...['', ...amnen].map(a => el('option', { value: a }, a || 'Alla ämnen'))); s.value = amne; s.onchange = () => { s.classList.toggle('vald', !!s.value); byt(val, s.value); }; s.classList.toggle('vald', !!amne);
     $('st-filter').replaceChildren(el('span', { className: 'st-val' }), ...[0, ...ak].map(a => el('button', { type: 'button', 'data-ak': a, 'aria-pressed': a === val, onclick: () => byt(a) }, a ? 'Åk ' + a : 'Alla')));
     markera();
   }

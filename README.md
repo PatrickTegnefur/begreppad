@@ -34,7 +34,7 @@ Läraren klistrar in, drar dit eller väljer en bild. Den förminskas till högs
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=13`, och raden med `filmall.js` i `js/sidor.js`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=14`, och raden med `filmall.js` i `js/sidor.js`.
 Höj siffran på alla ställen när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Arbetsområden
@@ -61,6 +61,10 @@ Sidan har en spärr (Content-Security-Policy) som stoppar försök att skicka up
 Hela övningen ligger i länken efter `#`, och den delen skickas aldrig till någon server. Korsord och ordgömma har sin layout i länken, så alla elever får samma.
 Elevens framsteg sparas i elevens webbläsare, utan namn. Flashcards sparas per begrepp (`begreppad-steg`) och följer med mellan länkar. Den gamla självskattningen (`begreppad-skattning`) läses in första gången.
 Den som kan läsa koden i länken kan få fram svaren. Läget Prov är till för att eleven ska testa sig själv, inte för bedömning.
+
+## Ämnen
+
+Startsidan går att filtrera på årskurs och ämne. Ämnesvalet byggs av de ämnen som listorna har, så ett nytt ämne i `listor/standard.js` dyker upp av sig självt. Förkortningar som Ma, matte och bi görs om till hela namnet, se `AMNEN` i `js/minne.js`.
 
 ## Uppläsning
 

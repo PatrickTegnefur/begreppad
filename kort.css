@@ -65,7 +65,7 @@
 .fc-lager i:nth-child(5){z-index:1;transform:translateY(20px) rotate(.3deg)}
 .fc-kort{position:relative;z-index:6;display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;perspective:1400px}
 .pt .fc-kort:focus-visible{outline-offset:6px;border-radius:var(--radius-lg)}
-.fc-kort__inre{display:grid;transform-style:preserve-3d;transition:rotate .25s ease-out}
+.fc-kort__inre{display:grid;transform-style:preserve-3d}
 .fc-vand .fc-kort__inre{transform:rotateY(180deg)}
 .fc-sida{grid-area:1/1;min-width:0;min-height:clamp(250px,42vh,380px);display:grid;place-items:center;padding:28px;border:1.5px solid var(--kant);border-radius:var(--radius-lg);background:var(--surface);box-shadow:var(--shadow-kort);text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:visibility 0s .24s}
 .fc-sida--bak{transform:rotateY(180deg);background:linear-gradient(var(--surface2),var(--surface2)) var(--surface)}
@@ -170,6 +170,8 @@
 .fc-meny{position:relative}
 .fc-meny__ruta{position:absolute;z-index:60;top:calc(100% + 8px);right:0;width:min(320px,100vw - 28px);padding:16px;border:1px solid var(--kant);border-radius:var(--radius-md);background:var(--surface);box-shadow:0 12px 40px rgba(16,14,40,.3)}
 .pt .fc-meny__ruta p{margin:0 0 12px;font:700 1.05rem var(--font-head);overflow-wrap:break-word}
+.fc-rostrad{display:block;margin-top:14px;color:var(--muted);font-size:.9rem}
+.fc-rostval{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:300 1rem var(--font-body)}
 /* Innehållet står mitt i fönstret om det får plats, annars rullar sidan */
 .fc-fokus{flex:1;display:flex;flex-direction:column;justify-content:safe center}
 .fc-fokus>*{width:100%;max-width:960px;margin-inline:auto}

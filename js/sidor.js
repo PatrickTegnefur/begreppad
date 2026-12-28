@@ -64,7 +64,7 @@ async function laddaNer(data, namn, andelse, type) {
 }
 /* Flashcards som en html-fil: fungerar utan nät och utan den här sidan. Mallen är stor och hämtas först när den behövs. */
 async function kortfil(paket) {
-  if (!window.FILMALL) try { await new Promise((ja, nej) => document.head.append(el('script', { src: 'js/filmall.js?v=13', onload: ja, onerror: nej }))); } catch (e) { return sag('Filen kunde inte göras. Kontrollera nätet och prova igen.'); }
+  if (!window.FILMALL) try { await new Promise((ja, nej) => document.head.append(el('script', { src: 'js/filmall.js?v=14', onload: ja, onerror: nej }))); } catch (e) { return sag('Filen kunde inte göras. Kontrollera nätet och prova igen.'); }
   const data = JSON.stringify(paket).replace(/</g, '\\u003c');   // så att text på ett kort aldrig kan avsluta skriptet i filen
   if (await laddaNer(FILMALL.replace('"KORTLEKARNA"', () => data), paket.namn, 'html', 'text/html')) sag('Filen är sparad. Dela den med eleverna, till exempel i Teams.');
 }
@@ -181,7 +181,7 @@ function sidaLista(l) {
     ? el('div', { style: 'margin-bottom:16px' },
         el('div', { className: 'falt2' },
           el('div', {}, el('label', { className: 'pt-etikett', htmlFor: 'namn' }, 'Listans namn'), el('input', { className: 'falt', id: 'namn', value: l.namn, placeholder: 'T.ex. Ord till kapitel 3', oninput: e => { l.namn = e.target.value; spara(); } })),
-          el('div', {}, el('label', { className: 'pt-etikett', htmlFor: 'amne' }, 'Ämne'), el('input', { className: 'falt', id: 'amne', value: l.amne, list: 'amnen', placeholder: 'Valfritt', oninput: e => { l.amne = e.target.value; spara(); visaSprak(); } }), el('datalist', { id: 'amnen' }, amnen.map(a => el('option', { value: a })))),
+          el('div', {}, el('label', { className: 'pt-etikett', htmlFor: 'amne' }, 'Ämne'), el('input', { className: 'falt', id: 'amne', value: l.amne, list: 'amnen', placeholder: 'Valfritt', oninput: e => { l.amne = Minne.amnesnamn(e.target.value); spara(); visaSprak(); }, onchange: e => { e.target.value = l.amne; } }), el('datalist', { id: 'amnen' }, [...new Set([...amnen, ...Minne.amnen])].map(a => el('option', { value: a })))),
           el('div', { className: 'hel' }, el('label', { className: 'pt-etikett', htmlFor: 'omrade' }, 'Arbetsområde'), el('input', { className: 'falt', id: 'omrade', value: l.omrade, list: 'omraden', placeholder: 'Valfritt. Listor med samma ämne och arbetsområde samlas.', oninput: e => { l.omrade = e.target.value; spara(); } }), el('datalist', { id: 'omraden' }, [...new Set([...Minne.standard, ...Minne.mina].map(x => x.omrade).filter(Boolean))].map(a => el('option', { value: a })))), sprakval),
         el('div', { className: 'pt-pillar', style: 'margin-top:12px', role: 'group', 'aria-label': 'Årskurs' }, [7, 8, 9].map(a => pill('Åk ' + a, l.ak.includes(a), e => { l.ak = l.ak.includes(a) ? l.ak.filter(x => x !== a) : [...l.ak, a].sort(); e.currentTarget.setAttribute('aria-pressed', l.ak.includes(a)); spara(); }))))
     : el('div', { style: 'margin-bottom:16px' }, el('h2', {}, l.namn), el('div', { className: 'pt-rad' }, marken(l), el('span', { className: 'liten' }, 'Standardlista')));
@@ -306,7 +306,7 @@ function sidaPlugga(l, k) {
   const lagen = l.lekar ? Object.keys(AKT).filter(arKort) : ovningarFor(anvandbara(l)), scen = scenFor(k), stang = () => ga('start');
   START.minns(l, k);
   KORT.fokus(app, { titel: l.namn || AKT[k][0], lagen: lagen.filter(x => anvandbara(l, x).length >= minst(x)).map(x => [x, x === 'flashcards' ? 'Kort' : AKT[x][0]]), vald: k,
-    byt: x => { history.replaceState(null, '', '#plugga/' + l.id + '/' + x); sidan(); }, stang, scen });
+    byt: x => { history.replaceState(null, '', '#plugga/' + l.id + '/' + x); sidan(); }, stang, scen, sprak: KORT.iKorten(medSprak(l, k)) });
   OVNINGAR[k](scen, medSprak(l, k), el, knapp, arKort(k) ? { minne: KORT.minne(true), klar: stang } : {});
 }
 

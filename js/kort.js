@@ -41,14 +41,24 @@ const KORT = (() => {
   const tal = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
   if (tal) tal.getVoices();   // listan läses in i bakgrunden, så be om den i förväg
   const LANDET = { sv: 'sv-SE', en: 'en-GB', de: 'de-DE', fr: 'fr-FR', es: 'es-ES' }, SPRAK = { sv: 'svensk', en: 'engelsk', de: 'tysk', fr: 'fransk', es: 'spansk' };
+  /* Rösten väljs i fokuslägets meny när enheten har flera. Valet sparas i webbläsaren, ett per språk. */
+  const ROST = 'begreppad-rost', valdaRoster = () => { try { return JSON.parse(localStorage.getItem(ROST)) || {}; } catch (e) { return {}; } };
+  const roster = lang => tal ? tal.getVoices().filter(v => v.localService && v.lang.slice(0, 2).toLowerCase() === lang) : [];
   function rost(lang) {
-    const r = tal.getVoices().filter(v => v.localService && v.lang.slice(0, 2).toLowerCase() === lang);
-    return r.find(v => v.lang.replace('_', '-') === LANDET[lang]) || r[0];
+    const r = roster(lang), vald = valdaRoster()[lang];
+    return (vald && r.find(v => v.voiceURI === vald)) || r.find(v => v.lang.replace('_', '-') === LANDET[lang]) || r[0];
   }
   /* Tal och tecken som de sägs på svenska */
   const DELAR = { 2: 'halv', 3: 'tredjedel', 4: 'fjärdedel', 5: 'femtedel', 6: 'sjättedel', 7: 'sjundedel', 8: 'åttondel', 9: 'niondel', 10: 'tiondel', 100: 'hundradel' };
   const uttal = t => t.replace(/(?<![\d/])(\d+)\/(\d+)(?![\d/])/g, (_, a, b) => !DELAR[b] ? a + ' genom ' + b : a === '1' ? 'en ' + DELAR[b] : a + ' ' + (b === '2' ? 'halva' : DELAR[b] + 'ar'))
     .replace(/²/g, ' upphöjt till 2').replace(/³/g, ' upphöjt till 3').replace(/[·×]/g, ' gånger ').replace(/=/g, ' är lika med ').replace(/ \+ /g, ' plus ').replace(/ [-−–] (?=\d|\(|[a-z](?![a-zåäö]))/g, ' minus ').replace(/−(?=\d)/g, 'minus ').replace(/_{2,}/g, ', ').replace(/\s+/g, ' ').trim();
+  function rostval(sprak) {
+    return sprak.filter(lang => roster(lang).length > 1).map(lang => {
+      const s = el('select', { className: 'fc-rostval', onchange: () => { try { localStorage.setItem(ROST, JSON.stringify({ ...valdaRoster(), [lang]: s.value })); } catch (e) { /* privat läge */ } tyst(); const u = new SpeechSynthesisUtterance({ sv: 'Så här låter jag.', en: 'This is how I sound.', de: 'So klinge ich.', fr: 'Voici ma voix.', es: 'Así sueno yo.' }[lang]); u.voice = rost(lang); u.lang = u.voice.lang; tal.speak(u); } },
+        roster(lang).map(v => el('option', { value: v.voiceURI }, v.name.replace(/^Microsoft | - .*$/g, '')))); s.value = rost(lang).voiceURI;
+      return el('label', { className: 'fc-rostrad' }, SPRAK[lang].charAt(0).toUpperCase() + SPRAK[lang].slice(1) + ' röst', s);
+    });
+  }
   const tyst = () => { if (tal) tal.cancel(); };
   /* Högtalarknappen. delar() ger det som ska läsas: [[kort, 't' eller 'f', text före], ...] */
   function hogtalare(delar, slag = '') {
@@ -135,15 +145,12 @@ const KORT = (() => {
         { transform: `translateY(0) rotateZ(0deg) scale(1) ${vinkel(180)}` }
       ], { duration: 640, id: 'snurr' });
     }
-    /* Med mus lutar kortet lite mot pekaren */
-    function luta(e) { if (e.pointerType !== 'mouse' || stilla()) return; const r = kortet.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; inre.style.rotate = `${(-y).toFixed(3)} ${x.toFixed(3)} 0 ${(Math.hypot(x, y) * 11).toFixed(1)}deg`; };
-    kortet.onpointerleave = () => { inre.style.rotate = ''; };
     /* Svep: höger är Minns, vänster är Öva mer. Det gäller först när svaret är visat, innan dess fjädrar kortet tillbaka. */
     kortet.onpointerdown = e => { if (e.isPrimary && !e.button) grepp = { x: e.clientX, y: e.clientY, tid: e.timeStamp, id: e.pointerId, dx: 0 }; };
     kortet.onpointermove = e => {
-      if (!grepp || e.pointerId !== grepp.id) return luta(e);
+      if (!grepp || e.pointerId !== grepp.id) return;
       const dx = e.clientX - grepp.x;
-      if (!drog) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - grepp.y)) return; drog = true; kortet.setPointerCapture(e.pointerId); kortet.classList.add('fc-dras'); inre.style.rotate = ''; }
+      if (!drog) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - grepp.y)) return; drog = true; kortet.setPointerCapture(e.pointerId); kortet.classList.add('fc-dras'); }
       grepp.dx = dx; const x = sedd ? dx : dx * .2;
       kortet.style.transform = `translateX(${x}px) rotate(${x / 28}deg)`;
       if (!sedd) return;
@@ -406,15 +413,16 @@ const KORT = (() => {
      Övningen fyller fönstret utan banner och sidfot, som i ADlas. Överst: kryss, lägen och en meny för skärmen.
      lagen är [[nyckel, namn], ...]. stang, byt och extra (knappar i menyn) får utelämnas. */
   const LAGEN = [['flashcards', 'Kort'], ['quiz', 'Flerval'], ['lar', 'Lär'], ['prov', 'Prov']];
-  function fokus(app, { titel, lagen = [], vald, byt, stang, extra = [], scen }) {
+  function fokus(app, { titel, lagen = [], vald, byt, stang, extra = [], scen, sprak = ['sv'] }) {
     const html = document.documentElement; html.dataset.fokus = '';
     const ikon = d => { const s = el('span', { style: 'display:contents' }); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; return s; };
     const lamna = () => { if (document.fullscreenElement) document.exitFullscreen(); stang(); };
     const val = (text, attr) => el('button', { type: 'button', className: 'pt-pill', ...attr }, text);
     const hel = document.fullscreenEnabled ? val('Helskärm', { 'aria-pressed': !!document.fullscreenElement, onclick: () => { if (document.fullscreenElement) document.exitFullscreen(); else html.requestFullscreen().catch(() => {}); meny.open = false; } }) : null;
-    const meny = el('details', { className: 'fc-meny' }, el('summary', { className: 'fc-rund', title: 'Inställningar' }, el('span', { className: 'pt-dold' }, 'Inställningar'), ikon('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>')),
+    const rostruta = el('div', {}), meny = el('details', { ontoggle: () => { if (meny.open) rostruta.replaceChildren(...rostval(sprak)); },   // rösterna är inte alltid inlästa när sidan ritas
+      className: 'fc-meny' }, el('summary', { className: 'fc-rund', title: 'Inställningar' }, el('span', { className: 'pt-dold' }, 'Inställningar'), ikon('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>')),
       el('div', { className: 'fc-meny__ruta' }, el('p', {}, titel), el('div', { className: 'pt-pillar' },
-        val('Mörkt tema', { 'data-pt-tema': '', 'data-egen-ikon': '', 'aria-pressed': html.dataset.theme === 'dark' }), val('Större text', { 'data-pt-storlek': '', 'data-egen-ikon': '', 'aria-pressed': html.dataset.storlek === 'stor' }), hel, extra)));
+        val('Mörkt tema', { 'data-pt-tema': '', 'data-egen-ikon': '', 'aria-pressed': html.dataset.theme === 'dark' }), val('Större text', { 'data-pt-storlek': '', 'data-egen-ikon': '', 'aria-pressed': html.dataset.storlek === 'stor' }), hel, extra), rostruta));
     const rad = el('div', { className: 'fc-fokusrad' }, stang ? el('button', { type: 'button', className: 'fc-rund', title: 'Avsluta', 'aria-label': 'Avsluta', onclick: lamna }, ikon('<path d="M6 6l12 12M18 6L6 18"/>')) : el('span', {}),
       lagen.length > 1 ? el('div', { className: 'fc-lagen', role: 'group', 'aria-label': 'Läge' }, lagen.map(([k, namn]) => el('button', { type: 'button', 'aria-pressed': k === vald, onclick: () => { if (k !== vald) byt(k); } }, namn))) : el('b', {}, titel), meny);
     const utanfor = e => { if (!meny.isConnected) { removeEventListener('click', utanfor); removeEventListener('keydown', utanfor); document.removeEventListener('fullscreenchange', bytt); return; } if (e.type === 'click' ? !meny.contains(e.target) : e.key === 'Escape') meny.open = false; };
@@ -424,6 +432,7 @@ const KORT = (() => {
     const pa = rad.querySelector('.fc-lagen [aria-pressed="true"]'); if (pa) pa.parentNode.scrollLeft = pa.offsetLeft - pa.parentNode.offsetLeft - 60;   // många lägen får inte plats på mobilen
     return scen;
   }
+  const iKorten = kort => [...new Set(['sv', ...kort.map(k => (k.sprak || '').split('-')[0]).filter(Boolean)])];   // språken som läses upp
   const utanFokus = () => { delete document.documentElement.dataset.fokus; };
 
   /* ---------- Elevens sida: ett område eller en kortlek ----------
@@ -436,7 +445,7 @@ const KORT = (() => {
     function rita() {
       const { lek, ova } = (history.state && history.state.fc) || {}, l = lekar[ensam ? 0 : lek], kort = l ? l.kort : alla, namn = l ? (ensam ? l.namn || omrade.namn : l.namn) : omrade.namn;
       utanFokus();
-      if (ova) { const ruta = fokus(app, { titel: namn, lagen: LAGEN, vald: ova, byt: k => ga({ lek, ova: k }, true), stang: () => ga({ lek }), scen: el('div', { className: 'fc-ovning' }) }); ({ lar: ovaLar, quiz: ovaFlerval, prov: ovaProv }[ova] || ovaKort)(ruta, kort, m, () => ga({ lek })); return; }
+      if (ova) { const ruta = fokus(app, { titel: namn, lagen: LAGEN, vald: ova, byt: k => ga({ lek, ova: k }, true), stang: () => ga({ lek }), sprak: iKorten(kort), scen: el('div', { className: 'fc-ovning' }) }); ({ lar: ovaLar, quiz: ovaFlerval, prov: ovaProv }[ova] || ovaKort)(ruta, kort, m, () => ga({ lek })); return; }
       const nolla = knapp('Börja om från början', () => { if (!nolla.dataset.saker) { nolla.dataset.saker = 1; nolla.textContent = 'Tryck igen för att nollställa det du minns'; } else { m.borjaOm(kort); rita(); } }, DIS + ' pt-knapp--liten');
       app.replaceChildren(l && !ensam ? bakat(omrade.namn, {}) : hem ? el('p', {}, hem) : '', huvud(namn, omrade.ak, (l ? '' : lekar.length + ' kortlekar, ') + info(kort), kort),
         l ? '' : el('h3', { className: 'fc-mellan' }, 'Öva blandat från allt'), satten(k => ga({ lek, ova: k })),
@@ -448,5 +457,5 @@ const KORT = (() => {
   const kortlista = (kort, m) => el('section', { className: 'pt-kort fc-alla' }, el('div', { className: 'fc-listhuvud' }, el('h3', {}, 'Alla kort'), el('span', { className: 'pt-muted' }, 'Du minns ' + kort.filter(k => m.kan(k)).length + ' av ' + kort.length)),
     el('ul', {}, kort.map(k => el('li', {}, el('span', { className: 'fc-bock' + (m.kan(k) ? ' ja' : ''), role: 'img', 'aria-label': m.kan(k) ? 'Minns' : 'Inte klar' }, m.kan(k) ? '✓' : ''), el('b', {}, iLista(k, 't')), el('span', {}, iLista(k, 'f'))))));
 
-  return { minne, ovaKort, ovaFlerval, ovaLar, ovaProv, fragaSvar, tavla, fokus, utanFokus, LAGEN, elevsida, huvud, satten, lekkort, matte, bild, fylld, iLista, uttal };
+  return { minne, ovaKort, ovaFlerval, ovaLar, ovaProv, fragaSvar, tavla, fokus, iKorten, utanFokus, LAGEN, elevsida, huvud, satten, lekkort, matte, bild, fylld, iLista, uttal };
 })();
