@@ -130,10 +130,12 @@ OVNINGAR.ordgomma = (ruta, ord, el, knapp, { variant, minne } = {}) => {
 };
 
 /* ---------- Flashcards ligger i kort.js ---------- */
-OVNINGAR.flashcards = (ruta, ord, el, knapp, { minne } = {}) => KORT.ovaKort(ruta, ord, minne || KORT.minne(false));
-OVNINGAR.lar = (ruta, ord, el, knapp, { minne } = {}) => KORT.ovaLar(ruta, ord, minne || KORT.minne(false));
+OVNINGAR.flashcards = (ruta, ord, el, knapp, { minne, klar } = {}) => KORT.ovaKort(ruta, ord, minne || KORT.minne(false), klar);
+OVNINGAR.lar = (ruta, ord, el, knapp, { minne, klar } = {}) => KORT.ovaLar(ruta, ord, minne || KORT.minne(false), klar);
+OVNINGAR.quiz = (ruta, ord, el, knapp, { minne, klar } = {}) => KORT.ovaFlerval(ruta, ord, minne || KORT.minne(false), klar);
+OVNINGAR.prov = (ruta, ord, el, knapp, { minne, klar } = {}) => KORT.ovaProv(ruta, ord, minne || KORT.minne(false), klar);
 
-/* ---------- Quiz och bokstavsmix: gemensam omgång som går att fortsätta på ---------- */
+/* ---------- Bokstavsmix: en omgång som går att fortsätta på ---------- */
 function omgang(ord, minne) {
   const sp = (minne && minne.las()) || {}, hitta = id => ord.find(o => o.id === id);
   const gar = Array.isArray(sp.ko) && sp.ko.length === ord.length && sp.ko.every(hitta) && sp.i > 0 && sp.i < ord.length;
@@ -143,24 +145,6 @@ function omgang(ord, minne) {
   return o;
 }
 const resultat = (ruta, o, el, igen) => ruta.replaceChildren(el('h3', {}, 'Klart! ' + (o.ko.length - o.missar.length) + ' av ' + o.ko.length + ' rätt'), o.missar.length ? el('p', {}, 'Öva mer på: ' + o.missar.map(x => x.t).join(', ')) : '', igen);
-
-OVNINGAR.quiz = (ruta, ord, el, knapp, val = {}) => {
-  const omg = omgang(ord, val.minne);
-  const rita = () => {
-    if (omg.i >= omg.ko.length) return resultat(ruta, omg, el, knapp('Ny omgång', () => OVNINGAR.quiz(ruta, ord, el, knapp, val)));
-    const o = omg.ko[omg.i], sist = omg.i + 1 === omg.ko.length, svar = el('p', { className: 'pt-feedback', role: 'status' }), rad = el('div', { className: 'pt-knapprad' });
-    const alt = blanda([o, ...blanda(ord.filter(x => x.t !== o.t)).slice(0, 3)]);
-    const knappar = alt.map(x => el('button', { type: 'button', onclick: e => {
-      if (rad.firstChild) return;
-      const ratt = x === o; knappar[alt.indexOf(o)].className = 'ok';
-      if (!ratt) { e.currentTarget.className = 'fel'; omg.miss(o); }
-      svar.className = 'pt-feedback ' + (ratt ? 'ar-ratt' : 'ar-fel'); svar.textContent = ratt ? 'Rätt!' : 'Rätt svar är ' + o.t + '.';
-      omg.nasta(); rad.append(knapp(sist ? 'Se resultat' : 'Nästa fråga', rita)); rad.firstChild.focus();
-    } }, x.t));
-    ruta.replaceChildren(el('p', { className: 'liten' }, 'Fråga ' + (omg.i + 1) + ' av ' + omg.ko.length), el('p', { className: 'stor' }, o.f), el('div', { className: 'svar' }, knappar), svar, rad);
-  };
-  rita();
-};
 
 OVNINGAR.bokstavsmix = (ruta, ord, el, knapp, val = {}) => {
   const omg = omgang(ord, val.minne);

@@ -1,0 +1,118 @@
+/* Startsidan, i samma stil som ADlas och matematiksidan: toppdel med skolans gradient, filter och bildkort. Alla klasser börjar med st-. */
+:root{--topp:256px;--mork:#100e28;--toppbild:url("bilder/veck-ljus.svg"),linear-gradient(120deg,#66C7C2 0%,#FDD785 50%,#EC6095 100%)}
+:root[data-theme="dark"]{--toppbild:url("bilder/veck-mork.svg"),linear-gradient(180deg,#212121,#1B1A21)}
+
+/* Bannern och toppdelen visar varsin bit av samma bild, så att skarven inte syns */
+[data-vy="start"] .pt-banner,.st-topp{background-image:var(--toppbild);background-size:100% var(--topp);background-repeat:no-repeat}
+[data-vy="start"] .pt-banner{height:64px;background-position:0 0;transition:box-shadow .25s}
+[data-vy="start"] .pt-banner:not(.skrollad){box-shadow:none;border-bottom:0!important}
+.st-topp{position:relative;height:calc(var(--topp) - 64px);background-position:0 -64px;border-bottom:3px solid var(--text);overflow:hidden}
+.st-topp__in{position:relative;height:100%;max-width:var(--max);margin:0 auto;padding:22px 16px 0}
+.pt .st-topp h2{margin:0;font-size:var(--rubrik);line-height:1.2;white-space:nowrap}
+
+/* Filtret ser ut att ligga i toppdelen, men är ett eget lager över hela sidan. Därför kan det fästa under bannern när man rullar. */
+#start{--rubrik:min(clamp(1.7rem,1.1rem + 2.8vw,3.2rem),(100vw - 32px)/11.8);display:grid;grid-template-columns:minmax(0,1fr);overflow-x:clip}
+#start>.st-topp{grid-area:1/1}
+#start>main{grid-area:2/1;width:100%}
+.st-filterrad{grid-area:1/1/3/2;align-self:start;position:sticky;top:58px;z-index:90;width:100%;max-width:var(--max);margin:calc(22px + var(--rubrik)*1.2 + 10px) auto 0;padding:6px 16px;pointer-events:none}
+/* Fäst: en tät rad under bannern, så att korten aldrig skymtar bakom knapparna */
+.st-filterrad::before{content:"";position:absolute;inset:6px -100vw 0;background:var(--bg);box-shadow:0 1px 0 var(--border),0 8px 20px rgba(16,14,40,.1);opacity:0;transition:opacity .2s}
+.st-filterrad.fast::before{opacity:1}
+[data-vy="start"]{scroll-padding-top:136px}
+.st-filter{position:relative;display:inline-flex;gap:4px;max-width:100%;padding:5px;pointer-events:auto;border-radius:999px;background:var(--surface);box-shadow:0 6px 24px rgba(16,14,40,.16);transition:padding .25s,box-shadow .25s}
+.st-filter button{position:relative;min-height:48px;padding:6px 22px;border:0;border-radius:999px;background:none;color:var(--text);font:500 1.05rem var(--font-body);white-space:nowrap;cursor:pointer;transition:color .25s,min-height .25s,transform .25s var(--studs)}
+@media(hover:hover){.st-filter button:not([aria-pressed="true"]):hover{background:var(--surface2)}}
+.st-filter button:active{transform:scale(.94)}
+.st-filter button[aria-pressed="true"]{color:var(--on-accent)}
+/* Den mörka markeringen glider till det valda filtret (flyttas i start.js) */
+.st-val{position:absolute;top:5px;bottom:5px;left:0;width:var(--b,0);border-radius:999px;background:var(--accent);transform:translateX(var(--x,0));transition:transform .4s cubic-bezier(.3,1.25,.5,1),width .3s,top .25s,bottom .25s}
+.fast .st-filter{margin-top:4px;padding:2px;box-shadow:0 0 0 1px var(--border)}
+.fast .st-filter button{min-height:44px}
+.fast .st-val{top:2px;bottom:2px}
+
+/* Den levande figuren: en solfjäder av kort, där det främsta vänds */
+.st-figur{position:absolute;right:56px;top:20px;width:236px;height:150px;padding:0;border:0;background:none;color:var(--mork);cursor:pointer;perspective:1000px;-webkit-tap-highlight-color:transparent}
+.pt .st-figur:focus-visible{outline:3px solid var(--text);outline-offset:4px;border-radius:16px}
+.st-figur>i,.st-sida{position:absolute;inset:0;border:3px solid var(--mork);border-radius:16px;background:#fff}
+.st-figur>i{transform-origin:50% 130%;transition:transform .9s cubic-bezier(.3,1.35,.5,1)}
+.st-figur>i:nth-child(2n+1){background:var(--mork)}
+.st-figur.ut>i:nth-child(1){transform:rotate(-20deg)}.st-figur.ut>i:nth-child(2){transform:rotate(-10deg)}
+.st-figur.ut>i:nth-child(3){transform:rotate(20deg)}.st-figur.ut>i:nth-child(4){transform:rotate(10deg)}
+.st-frampa{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,1.3,.5,1)}
+.vand .st-frampa{transform:rotateY(180deg)}
+.st-sida{display:grid;place-items:center;align-content:center;gap:4px;padding:10px 14px;font:700 1.05rem/1.25 var(--font-head);text-align:center;overflow-wrap:anywhere;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:visibility 0s .2s}
+.st-sida img{display:block;max-width:100%;height:86px;object-fit:contain}
+.st-sida--bak{transform:rotateY(180deg);background:var(--mork);color:#fff;font-size:1.35rem;visibility:hidden}
+.vand .st-sida{visibility:hidden}.vand .st-sida--bak{visibility:visible}
+.st-direkt-vand .st-frampa,.st-direkt-vand .st-sida{transition:none}
+:root[data-theme="dark"] .st-figur>i:nth-child(2n+1),:root[data-theme="dark"] .st-sida--bak{border-color:#E6E5E1}
+
+/* Öva direkt */
+.st-direktruta{margin-bottom:24px}
+.pt #start main h3{margin:0 0 14px;font-size:1.5rem}
+.pt #start .st-direktruta h3{margin-bottom:2px}
+.pt .st-direktruta p{margin:0 0 14px}
+.st-direkt{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pt .st-direkt a{display:flex;align-items:center;gap:14px;min-height:68px;padding:12px 16px;border-radius:var(--radius-lg);background:var(--surface);color:var(--text);font:700 1.1rem/1.25 var(--font-head);text-decoration:none;box-shadow:var(--shadow-kort);transition:transform .3s var(--studs)}
+.st-direkt a>span{min-width:0;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.st-direkt a:active{transform:scale(.97)}
+.st-direkt svg{flex:none;width:40px;height:40px;transition:transform .3s var(--studs)}
+.st-direkt circle{fill:var(--teal)}.st-direkt a:nth-child(3n+2) circle{fill:var(--gul)}.st-direkt a:nth-child(3n) circle{fill:var(--rosa)}
+.st-direkt path{fill:var(--mork);stroke:var(--mork);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.st-direkt .st-fraga{fill:none;stroke-width:3.5}
+@media(hover:hover){.st-direkt a:hover{transform:translateY(-3px)}.st-direkt a:hover svg{transform:scale(1.12)}}
+
+/* Fortsätt och Skapa egna */
+.st-genvagar{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:24px}
+.pt .st-genvagar>a{flex:1 1 280px;display:flex;align-items:center;gap:16px;min-height:72px;padding:12px 20px;border-radius:var(--radius-lg);background:var(--surface);color:var(--text);text-decoration:none;box-shadow:var(--shadow-kort);transition:transform .3s var(--studs)}
+.st-genvagar>a:active{transform:scale(.98)}
+.pt .st-genvagar .st-egen{flex-grow:2;background:var(--mork);color:#fff}
+:root[data-theme="dark"] .pt .st-genvagar .st-egen{background:#1B1A21;box-shadow:inset 0 0 0 1.5px var(--border)}
+.st-genvagar span{flex:1;min-width:0;font-size:.95rem;line-height:1.4}
+.st-genvagar b{display:block;font:700 1.1rem/1.3 var(--font-head);overflow-wrap:break-word}
+.st-pil{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--studs)}
+
+/* Bildkorten: tre fält i skolans färger och två kort ur kortleken */
+.st-lekar{display:grid;gap:24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.st-lek{display:flex;flex-direction:column;overflow:hidden;border-radius:var(--radius-lg);background:var(--surface);box-shadow:var(--shadow-kort);transition:transform .3s var(--studs),box-shadow .2s}
+.st-bild{position:relative;display:grid;place-items:center;height:176px;overflow:hidden}
+.pt .st-bild{text-decoration:none}
+.st-bild>svg{position:absolute;inset:0;width:100%;height:100%}
+.st-bild>span,.st-bild>i{grid-area:1/1;position:relative;width:176px;height:116px;border:3px solid var(--mork);border-radius:14px;background:#fff;transition:transform .5s var(--studs)}
+.st-bild>i{background:var(--mork);transform:rotate(9deg) translate(10px,4px)}
+.pt .st-bild>span{display:grid;place-items:center;padding:8px 12px;overflow:hidden;color:var(--mork);font:700 1.1rem/1.25 var(--font-head);text-align:center;transform:rotate(-4deg);overflow-wrap:anywhere}
+.st-bild img{display:block;max-width:100%;height:92px;object-fit:contain}
+.st-lek:hover .st-bild>span,.st-lek:active .st-bild>span,.st-lek:focus-within .st-bild>span{transform:rotate(-9deg) translate(-12px,-8px)}
+.st-lek:hover .st-bild>i,.st-lek:active .st-bild>i,.st-lek:focus-within .st-bild>i{transform:rotate(14deg) translate(18px,2px)}
+.st-text{flex:1;padding:16px 20px 20px}
+.pt .st-lek h4{margin:0 0 2px;font:700 1.35rem/1.25 var(--font-head);overflow-wrap:break-word}
+.pt .st-lek p{margin:0 0 12px;color:var(--muted);font-size:.92rem}
+.st-valen{display:flex;flex-wrap:wrap;gap:8px}
+.pt .st-valen a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:999px;background:var(--surface2);color:var(--text);font-weight:500;text-decoration:none;transition:background .2s,color .2s,transform .25s var(--studs)}
+.st-valen a:active{transform:scale(.94)}
+@media(hover:hover){
+  .st-lek:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(16,14,40,.14),0 18px 40px rgba(16,14,40,.2)}
+  .pt .st-valen a:hover{background:var(--accent);color:var(--on-accent)}
+  a:hover>.st-pil{transform:translateX(5px)}
+}
+.st-in{animation:st-in .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*50ms)}
+/* Byte av filter: korten glider ut åt ena hållet och de nya in från det andra, åt samma håll som markeringen */
+.st-lekar.ut{opacity:0;transform:translateX(calc(var(--hall)*-36px));transition:opacity .16s ease-in,transform .16s ease-in}
+.st-lekar.byt .st-in{animation-name:st-sida;animation-duration:.45s}
+@keyframes st-sida{from{opacity:0;transform:translateX(calc(var(--hall)*56px))}}
+@keyframes st-in{from{opacity:0;transform:translateY(26px)}}
+
+@media(max-width:700px){
+  :root{--topp:340px}
+  .st-filterrad{margin-top:calc(22px + var(--rubrik)*1.2 + 8px)}
+  .st-filter button{padding:6px 14px;font-size:min(1rem,(100vw - 168px)/13.5)}
+  .st-figur{right:calc(50% - 100px);top:148px;width:200px;height:122px}
+  .st-sida{font-size:.95rem}.st-sida--bak{font-size:1.2rem}.st-sida img{height:64px}
+  .st-direkt{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pt .st-direkt a{gap:10px;padding:10px 12px;font-size:.95rem}
+  .st-direkt svg{width:32px;height:32px}
+  .st-genvagar,.st-lekar{gap:16px}
+  .st-bild{height:150px}
+}
+@media(prefers-reduced-motion:reduce){.st-in,.st-lekar.byt .st-in{animation:none}.st-lekar.ut,.st-val,.st-lek,.st-bild>*,.st-pil,.st-figur>i,.st-frampa,.st-sida{transition:none}}
+@media print{.st-topp,.st-filterrad{display:none!important}}

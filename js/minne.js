@@ -58,7 +58,7 @@ const Minne = (() => {
     if (!l || !Array.isArray(l.ord)) return null;
     const id = v => !nyaId && /^[\w-]+$/.test(text(v)) ? text(v) : nyttId();
     return {
-      id: id(l.id), namn: text(l.namn), amne: text(l.amne), omrade: text(l.omrade),
+      id: id(l.id), namn: text(l.namn), amne: text(l.amne), omrade: text(l.omrade), ...(/^(t|f|tf)$/.test(l.uppl) ? { uppl: l.uppl } : {}),
       ak: [7, 8, 9].filter(a => Array.isArray(l.ak) && l.ak.map(Number).includes(a)),
       ord: l.ord.filter(Boolean).map(o => {
         const k = { id: id(o.id), t: text(o.t), f: text(o.f) };
@@ -67,6 +67,11 @@ const Minne = (() => {
       })
     };
   }
+
+  /* Språkämnen: vilken sida som är på språket. Förval är framsidan. Ger 'en-t', 'en-f', 'en-tf' eller undefined för svenska. Används av uppläsningen. */
+  const SPRAK = [[/^eng/i, 'en'], [/^tysk/i, 'de'], [/^fransk/i, 'fr'], [/^spansk/i, 'es']];
+  const amnesprak = l => (SPRAK.find(([m]) => m.test((l.amne || '').trim())) || [])[1];
+  const sprak = l => { const s = amnesprak(l); return s && s + '-' + (l.uppl || 't'); };
 
   /* ---------- Egna listor ---------- */
   function las() {
@@ -123,7 +128,7 @@ const Minne = (() => {
   }
 
   /* Lägger till listor utan att skriva över. En lista som redan finns med samma innehåll hoppas över. */
-  const innehall = l => JSON.stringify([l.namn, l.amne, l.omrade, l.ak, l.ord.filter(finns).map(o => [o.t, o.f, ...[o.tb, o.fb].map(b => ARBILD.test(b || '') ? bildnummer(b) : b || '')])]);
+  const innehall = l => JSON.stringify([l.namn, l.amne, l.omrade, l.ak, l.uppl, l.ord.filter(finns).map(o => [o.t, o.f, ...[o.tb, o.fb].map(b => ARBILD.test(b || '') ? bildnummer(b) : b || '')])]);
   async function laggTill(listor) {
     const redan = new Set(mina.map(innehall)), nya = listor.filter(l => !redan.has(innehall(l)) && redan.add(innehall(l))), b = iListor(nya);
     const utanBilder = b.length > 0 && !await sparaBilder(b);
@@ -146,11 +151,11 @@ const Minne = (() => {
   }
 
   /* Länk till flashcards för en eller flera listor. Den är komprimerad, eftersom ett helt område blir långt.
-     { n: namn, a: årskurser, l: [[listans namn, [[id, begrepp, förklaring], ...]], ...] }. Börjar med z. (komprimerad) eller p. (äldre webbläsare) */
+     { n: namn, a: årskurser, l: [[listans namn, [[id, begrepp, förklaring], ...], språk], ...] }. Börjar med z. (komprimerad) eller p. (äldre webbläsare) */
   const base64 = b => btoa(Array.from(b, x => String.fromCharCode(x)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const genom = async (bytes, strom) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(strom)).arrayBuffer());
   async function kortlank(paket) {
-    const bytes = new TextEncoder().encode(JSON.stringify({ n: paket.namn, a: paket.ak, l: paket.lekar.map(l => [l.namn, l.kort.map(k => [k.id, k.t, k.f])]) }));
+    const bytes = new TextEncoder().encode(JSON.stringify({ n: paket.namn, a: paket.ak, l: paket.lekar.map(l => [l.namn, l.kort.map(k => [k.id, k.t, k.f]), ...(l.sprak ? [l.sprak] : [])]) }));
     return self.CompressionStream ? 'z.' + base64(await genom(bytes, new CompressionStream('deflate-raw'))) : 'p.' + base64(bytes);
   }
   async function lasKortlank(kod) {
@@ -158,8 +163,8 @@ const Minne = (() => {
       let bytes = Uint8Array.from(atob(kod.slice(2).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
       if (kod[0] === 'z') bytes = await genom(bytes, new DecompressionStream('deflate-raw'));
       const d = JSON.parse(new TextDecoder().decode(bytes));
-      const lekar = d.l.map(([namn, ord]) => stada({ namn, ak: d.a, ord: ord.map(([id, t, f]) => ({ id, t, f })) })).filter(l => l.ord.length);
-      return lekar.length ? { namn: text(d.n), ak: lekar[0].ak, lekar: lekar.map(l => ({ namn: l.namn, kort: l.ord })) } : null;
+      const lekar = d.l.map(([namn, ord, s]) => ({ ...stada({ namn, ak: d.a, ord: ord.map(([id, t, f]) => ({ id, t, f })) }), sprak: /^(en|de|fr|es)-(t|f|tf)$/.test(s) ? s : undefined })).filter(l => l.ord.length);
+      return lekar.length ? { namn: text(d.n), ak: lekar[0].ak, lekar: lekar.map(l => ({ namn: l.namn, sprak: l.sprak, kort: l.ord })) } : null;
     } catch (e) { return null; }
   }
 
@@ -172,11 +177,11 @@ const Minne = (() => {
     const nyckel = 'begreppad-elev-' + (h >>> 0).toString(36);
     const del = namn => ({ las: () => lasObjekt(nyckel)[namn], spara: d => sparaObjekt(nyckel, { ...lasObjekt(nyckel), [namn]: d }) });
     return {
-      ovning: k => k === 'flashcards' || k === 'lar' ? KORT.minne(true) : del(k),
+      ovning: k => ['flashcards', 'quiz', 'lar', 'prov'].includes(k) ? KORT.minne(true) : del(k),
       variant: k => del(k + '-variant'),
       /* Glömmer en övning. Lämnar tillbaka en funktion som ångrar. */
       borjaOm(k, ord) {
-        if (k === 'flashcards' || k === 'lar') return KORT.minne(true).borjaOm(ord);
+        if (['flashcards', 'quiz', 'lar', 'prov'].includes(k)) return KORT.minne(true).borjaOm(ord);
         const fore = lasObjekt(nyckel), nu = { ...fore }; delete nu[k];
         sparaObjekt(nyckel, nu); return () => sparaObjekt(nyckel, fore);
       }
@@ -184,7 +189,7 @@ const Minne = (() => {
   }
 
   return {
-    lank, lasLank, kortlank, lasKortlank, elevminne, omraden, omradesId,
+    lank, lasLank, kortlank, lasKortlank, elevminne, sprak, amnesprak, omraden, omradesId,
     nyttId, spara, standard, standardlista, filtext, tolka, laggTill, gamla,
     get mina() { return mina; },
     async lasOm() { mina = las(); await hamtaBilder(); },

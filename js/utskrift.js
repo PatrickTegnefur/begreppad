@@ -61,18 +61,21 @@ const UTSKRIFT = (() => {
   }
 
   /* ---------- Quiz: flerval, eller matcha ihop ---------- */
-  function quiz(namn, ord, variant, { facit, alt }) {
+  /* Frågan står i f och svaret i t, åt samma håll som på skärmen. Kort där svaret bara är en bild går inte att kryssa på papper. */
+  function quiz(namn, kortlek, variant, { facit, alt }) {
+    const ord = kortlek.map(k => { const { q, a } = KORT.fragaSvar(k); return { f: k[q], t: k[a], bild: KORT.bild(k, q) }; }).filter(o => o.t.trim());
+    const fraga = o => { const b = o.bild && e('img', 'fragebild'); if (b) { b.src = o.bild; b.alt = ''; } return [...KORT.matte(o.f), b || null]; };
     const ko = blanda(ord), BOKST = 'ABCDEFGHIJ';
     if (!alt) {
       const val = ko.map(o => blanda([o, ...blanda(ord.filter(x => x.t !== o.t)).slice(0, 3)]));
-      fyll(namn, 'Kryssa för rätt begrepp.', true, parvis(ko.map((o, i) => e('div', 'pfraga', e('p', '', e('b', '', i + 1 + '. '), o.f), val[i].map((x, j) => e('p', 'val', e('i', 'box'), BOKST[j] + '. ' + x.t))))), '');
+      fyll(namn, 'Kryssa för rätt svar.', true, parvis(ko.map((o, i) => e('div', 'pfraga', e('p', '', e('b', '', i + 1 + '. '), fraga(o)), val[i].map((x, j) => e('p', 'val', e('i', 'box'), e('span', '', BOKST[j] + '. ', KORT.matte(x.t))))))), '');
       if (facit) facitlista(namn, ko.map((o, i) => BOKST[val[i].indexOf(o)] + ', ' + o.t));
       return;
     }
     const delar = []; for (let i = 0; i < ko.length; i += 10) delar.push(ko.slice(i, i + 10));
     if (delar.length > 1 && delar[delar.length - 1].length < 3) { const sist = delar.pop(), fore = delar.pop(), alla = [...fore, ...sist], m = Math.ceil(alla.length / 2); delar.push(alla.slice(0, m), alla.slice(m)); }
     const hoger = delar.map(d => blanda(d));
-    fyll(namn, 'Skriv bokstaven för rätt begrepp i rutan.', true, delar.map((d, n) => e('div', '', delar.length > 1 ? e('h2', '', 'Del ' + (n + 1)) : null, e('div', 'matcha', e('div', '', d.map((o, i) => e('p', '', e('i', 'box stor2'), e('span', '', i + 1 + '. ' + o.f)))), e('div', 'svarsida', hoger[n].map((o, i) => e('p', '', e('b', '', BOKST[i] + '  '), o.t)))))), '');
+    fyll(namn, 'Skriv bokstaven för rätt svar i rutan.', true, delar.map((d, n) => e('div', '', delar.length > 1 ? e('h2', '', 'Del ' + (n + 1)) : null, e('div', 'matcha', e('div', '', d.map((o, i) => e('p', '', e('i', 'box stor2'), e('span', '', i + 1 + '. ', fraga(o))))), e('div', 'svarsida', hoger[n].map((o, i) => e('p', '', e('b', '', BOKST[i] + '  '), e('span', '', KORT.matte(o.t)))))))), '');
     if (facit) fyll('Facit: ' + namn, '', false, delar.map((d, n) => e('div', '', delar.length > 1 ? e('h2', '', 'Del ' + (n + 1)) : null, parvis(lista(d.map(o => BOKST[hoger[n].indexOf(o)] + ', ' + o.t))))), 'facit');
   }
 
@@ -88,7 +91,7 @@ const UTSKRIFT = (() => {
   const krymp = n => { let pt = parseFloat(getComputedStyle(n).fontSize) * .75; while (pt > 6 && (n.scrollHeight > n.clientHeight || n.scrollWidth > n.clientWidth)) n.style.fontSize = (pt -= .5) + 'pt'; };
   const kort = (o, t) => e('div', 'pkort' + (t ? ' begrepp' : ''), e('span', '', KORT.matte(t ? o.t : o.f)));
   /* Flashcards kan ha en bild ovanför texten */
-  const bildkort = (o, t) => { const k = kort(o, t), b = KORT.bild(o, t ? 't' : 'f'); if (b) { const i = e('img'); i.src = b; i.alt = ''; k.classList.add('medbild'); if ((t ? o.t : o.f).trim()) k.append(i); else k.replaceChildren(i); } return k; };
+  const kortMedBild = (o, t) => { const k = kort(o, t), b = KORT.bild(o, t ? 't' : 'f'); if (b) { const i = e('img'); i.src = b; i.alt = ''; k.classList.add('medbild'); if ((t ? o.t : o.f).trim()) k.append(i); else k.replaceChildren(i); } return k; };
   function memory(namn, ord, variant, { facit }) {
     const alla = blanda(ord.flatMap(o => [kort(o, true), kort(o, false)])), rader = [];
     for (let i = 0; i < alla.length; i += 3) rader.push(e('div', 'tre', alla.slice(i, i + 3)));
@@ -97,7 +100,9 @@ const UTSKRIFT = (() => {
   }
   /* Dubbelsidigt: tio kort per blad. Baksidan har kolumnerna i omvänd ordning, så att förklaringen hamnar bakom sitt begrepp
      när papperet vänds längs långsidan. Baksidan saknar linjer, så att det inte syns om skrivaren drar papperet lite snett. */
-  function flashcards(namn, ord, variant, { alt }) {
+  /* marke(kort) ger namnet på kortleken. Det står längst ner på båda sidorna, så att det går att sortera korten. */
+  function flashcards(namn, ord, variant, { alt, marke }) {
+    const bildkort = (o, t) => { const k = kortMedBild(o, t), m = marke && marke(o); if (m) k.append(e('small', 'kortlek', m)); return k; };
     if (!alt) {
       const sida = (klass, text, celler) => { const s = e('section', 'blad dubbel ' + klass, e('p', '', text), e('div', 'tio', celler)); papper().append(s); s.querySelectorAll('.pkort').forEach(krymp); };
       for (let i = 0; i < ord.length; i += 10) {
@@ -120,7 +125,7 @@ const UTSKRIFT = (() => {
   function skriv(...a) {
     gor(...a);
     const bilder = [...papper().querySelectorAll('img')].map(b => b.decode().catch(() => {}));
-    Promise.all(bilder).then(() => window.print());
+    Promise.all(bilder).then(() => { papper().querySelectorAll('.dubbel .pkort, .vik .pkort').forEach(krymp); window.print(); });   // bilderna har ingen storlek förrän de är lästa
   }
   return { skriv, gor, rensa, VAL, harFacit: k => k !== 'flashcards' };
 })();
