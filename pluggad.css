@@ -92,6 +92,10 @@ dialog.bred{width:min(1000px,calc(100% - 32px))}
 .hamtval input{width:22px;height:22px;accent-color:var(--accent)}
 @media(max-width:560px){.falt2{grid-template-columns:minmax(0,1fr)}}
 
+/* Svårighet i ordgömman, i inställningarna eller i ett eget kort */
+.nivaval{flex-basis:100%}
+.sida .nivaval{margin:0}.pt .sida .nivaval p{margin:0 0 4px;color:var(--text);font:700 1.05rem var(--font-head)}
+
 /* ---------- Sidan Skriv ut ---------- */
 .pt p:has(>.vagrad){max-width:none}
 .vagrad{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px}

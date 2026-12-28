@@ -3,7 +3,7 @@
    UTSKRIFT.bladen(...) gör samma sak utan att skriva ut, för förhandsvisningen på sidan #skrivut.
    Varje blad är exakt en sida. Innehållet mäts, så att inget hamnar mitt i ett sidbyte. */
 const UTSKRIFT = (() => {
-  const { blanda, rena, franVariant, delar, antalOrd, grans, GRANSTEXT } = HJALP, MM = 96 / 25.4, BREDD = 182;   // 210 mm minus marginaler
+  const { NIVAER, nivatext, blanda, rena, franVariant, delar, antalOrd, grans, GRANSTEXT } = HJALP, MM = 96 / 25.4, BREDD = 182;   // 210 mm minus marginaler
   const papper = () => document.getElementById('papper');
   const e = (tagg, klass, ...barn) => { const x = document.createElement(tagg); if (klass) x.className = klass; x.append(...barn.flat().filter(b => b != null)); return x; };
 
@@ -51,9 +51,9 @@ const UTSKRIFT = (() => {
   /* ---------- Ordgömma ---------- */
   function ordgomma(namn, ord, variant, { facit, alt }) {
     const N = variant.n, g = [...variant.g], losta = new Set();
-    ord.forEach(o => { const s = [...rena(o.t)]; for (let p = 0; p < N * N; p++) for (const [dx, dy] of [[1, 0], [0, 1], [1, 1]]) { const x = p % N, y = p / N | 0; if (x + dx * (s.length - 1) >= N || y + dy * (s.length - 1) >= N) continue; const l = s.map((_, i) => (y + dy * i) * N + x + dx * i); if (l.every((j, i) => g[j] === s[i])) { l.forEach(j => losta.add(j)); return; } } });
+    ord.forEach(o => { const s = [...rena(o.t)]; for (let p = 0; p < N * N; p++) for (const [dx, dy] of NIVAER[3][1]) { const x = p % N, y = p / N | 0, ute = z => z < 0 || z >= N; if (ute(x + dx * (s.length - 1)) || ute(y + dy * (s.length - 1))) continue; const l = s.map((_, i) => (y + dy * i) * N + x + dx * i); if (l.every((j, i) => g[j] === s[i])) { l.forEach(j => losta.add(j)); return; } } });
     const rita = (c, svar) => rutnat('pgom', N, c, g.map((b, i) => e('span', svar ? (losta.has(i) ? 'ja' : 'nej') : '', b)));
-    const yta = blad(namn, 'Ordgömma. Orden ligger åt höger, nedåt eller snett nedåt.', true);
+    const yta = blad(namn, 'Ordgömma. ' + nivatext(variant), true);
     const l = alt ? e('div', 'fraglista', ord.map(o => e('div', 'pfraga', e('p', '', o.f), e('i', 'linje')))) : e('div', 'kryss', ord.map(o => e('span', '', o.t)));
     yta.append(l); const c = Math.min(12, BREDD / N, ((yta.clientHeight - l.offsetHeight) / MM - 8) / N);
     if (c >= 7) yta.prepend(rita(c));
