@@ -1,5 +1,5 @@
 /* Flashcards: Kort (vänd och skatta dig själv), Lär (flerval, sedan skriva svaret) och elevens sida.
-   Filen klarar sig utan resten av begreppAD, för den ligger också i html-filerna som läraren ger till elever.
+   Filen klarar sig utan resten av pluggAD, för den ligger också i html-filerna som läraren ger till elever.
    Ändrar du något här eller i kort.css: kör bygg/filmall.py, så att html-filerna får samma ändring.
 
    Ett kort:      { id, t: begrepp eller fråga (framsidan), f: förklaring eller svar (baksidan), lek }
@@ -19,11 +19,11 @@ const KORT = (() => {
   /* Text där 3/4 blir ett stående bråk */
   const matte = t => String(t).split(/((?<![\d/])\d+\/\d+(?![\d/]))/).map((d, i) => { if (i % 2 === 0) return d; const [a, b] = d.split('/'); return el('span', { className: 'pt-brak' }, el('span', {}, a), el('span', {}, b)); });
   const text = t => el('span', { className: 'fc-text' + (t.length > 60 ? ' fc-text--lang' : '') }, matte(t));
-  /* En sida av kortet, del är 't' eller 'f'. Bild, text eller båda. */
+  /* En sida av kortet, del är 't' eller 'f'. Bild, text eller båda. Texten står som rubrik ovanför bilden, så att eleven vet vad frågan gäller. */
   const bild = (k, del) => /^data:image\//.test(k[del + 'b'] || '') ? k[del + 'b'] : '';
   const fylld = (k, del) => !!(k[del].trim() || bild(k, del));
   const bildtagg = (k, del, slag) => el('img', { className: slag, src: bild(k, del), alt: k[del].trim() ? '' : 'Bild', decoding: 'sync', draggable: false });
-  const sida = (k, del) => bild(k, del) ? el('span', { className: 'fc-medbild' }, bildtagg(k, del, 'fc-bild'), k[del].trim() ? text(k[del]) : null) : text(k[del]);
+  const sida = (k, del) => bild(k, del) ? el('span', { className: 'fc-medbild' }, k[del].trim() ? text(k[del]) : null, bildtagg(k, del, 'fc-bild')) : text(k[del]);
   /* Samma sak i listor, med en liten bild */
   const iLista = (k, del) => bild(k, del) ? [bildtagg(k, del, 'fc-minibild'), ...matte(k[del])] : matte(k[del]);
   const stilla = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -209,7 +209,7 @@ const KORT = (() => {
   }
 
   /* ---------- Tavlan: ett stort kort i taget, utan skattning ---------- */
-  const tavelsida = (k, del) => bild(k, del) ? [bildtagg(k, del, 'fc-bild'), ...matte(k[del])] : matte(k[del]);
+  const tavelsida = (k, del) => bild(k, del) ? [el('span', { className: 'fc-tavla__rubrik' }, matte(k[del])), bildtagg(k, del, 'fc-bild')] : matte(k[del]);
   function tavla(ruta, kort) {
     let ko = [...kort], i = 0, visas = false; const stort = el('button', { type: 'button', className: 'fc-tavla', onclick: () => { if (visas) ga(1); else { visas = true; rita(); } } }), nr = el('span', { className: 'pt-num' });
     const rita = () => { const k = ko[i]; nr.textContent = i + 1 + ' av ' + ko.length; stort.replaceChildren(el('span', { className: 'fc-tavla__fraga' }, tavelsida(k, 't')), el('span', { className: 'fc-tavla__svar' + (visas ? '' : ' fc-dold') }, tavelsida(k, 'f'))); };

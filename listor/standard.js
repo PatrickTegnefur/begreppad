@@ -8,6 +8,8 @@
    omrade (arbetsområde) är valfritt. Listor med samma ämne och arbetsområde samlas och kan övas och delas tillsammans.
    Frågor och svar går lika bra som begrepp. Bråk skrivs 3/4 och visas som stående bråk.
 
+   En bild från listor/figurer.js skrivs { bild: FIGURER.kvadrat }, eller med text till: { bild: FIGURER.kvadrat, text: 'Vad heter figuren?' }.
+
    Viktigt om id: listans id och begreppets kort-id ska aldrig ändras när de väl används.
    Elevernas självskattning hör ihop med dem. Begreppet och förklaringen får du ändra hur du vill.
    Använd bara a-z, siffror och bindestreck i id. */
@@ -48,6 +50,35 @@ Minne.standardlista({
     ['addera', 'Hur gör du när du adderar två bråk med olika nämnare?', 'Skriv om bråken så att de får samma nämnare och addera sedan täljarna.'],
     ['p20', 'Hur räknar du ut 20 % av ett tal?', 'Ta en tiondel av talet, det är 10 %, och dubbla det.'],
     ['lika', 'Varför är 2/4 lika mycket som 1/2?', 'Täljaren och nämnaren har delats med samma tal, så värdet är oförändrat.']
+  ]
+});
+
+Minne.standardlista({
+  id: 'geometri-figurer', namn: 'Geometriska figurer', amne: 'Matematik', omrade: 'Geometri', ak: [7],
+  ord: [
+    ['kvadrat', { bild: FIGURER.kvadrat, text: 'Vad heter figuren?' }, 'Kvadrat'],
+    ['rektangel', { bild: FIGURER.rektangel, text: 'Vad heter figuren?' }, 'Rektangel'],
+    ['romb', { bild: FIGURER.romb, text: 'Vad heter figuren?' }, 'Romb'],
+    ['parallellogram', { bild: FIGURER.parallellogram, text: 'Vad heter figuren?' }, 'Parallellogram'],
+    ['parallelltrapets', { bild: FIGURER.parallelltrapets, text: 'Vad heter figuren?' }, 'Parallelltrapets'],
+    ['ratvinklig', { bild: FIGURER.ratvinklig, text: 'Vad heter figuren?' }, 'Rätvinklig triangel'],
+    ['likbent', { bild: FIGURER.likbent, text: 'Vad heter figuren?' }, 'Likbent triangel'],
+    ['liksidig', { bild: FIGURER.liksidig, text: 'Vad heter figuren?' }, 'Liksidig triangel'],
+    ['femhorning', { bild: FIGURER.femhorning, text: 'Vad heter figuren?' }, 'Femhörning'],
+    ['sexhorning', { bild: FIGURER.sexhorning, text: 'Vad heter figuren?' }, 'Sexhörning'],
+    ['cirkel', { bild: FIGURER.cirkel, text: 'Vad heter figuren?' }, 'Cirkel']
+  ]
+});
+
+Minne.standardlista({
+  id: 'geometri-vinklar', namn: 'Vinklar', amne: 'Matematik', omrade: 'Geometri', ak: [7],
+  ord: [
+    ['spetsig', { bild: FIGURER.spetsig, text: 'Vad kallas en sådan här vinkel?' }, 'Spetsig vinkel'],
+    ['rat', { bild: FIGURER.rat, text: 'Vad kallas en sådan här vinkel?' }, 'Rät vinkel'],
+    ['trubbig', { bild: FIGURER.trubbig, text: 'Vad kallas en sådan här vinkel?' }, 'Trubbig vinkel'],
+    ['rak', { bild: FIGURER.rak, text: 'Vad kallas en sådan här vinkel?' }, 'Rak vinkel'],
+    ['vertikal', { bild: FIGURER.vertikal, text: 'Vad kallas de här vinklarna?' }, 'Vertikalvinklar'],
+    ['sido', { bild: FIGURER.sido, text: 'Vad kallas de här vinklarna?' }, 'Sidovinklar']
   ]
 });
 

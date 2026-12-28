@@ -1,12 +1,15 @@
-# begreppAD
+# pluggAD
 
-Träna begrepp i alla ämnen. Välj en begreppslista och gör flashcards, korsord, ordgömma, quiz, bokstavsmix eller memory av den. Listorna kan också innehålla frågor och svar.
+Plugga i alla ämnen. Välj en lista med begrepp, frågor eller bilder och gör flashcards, korsord, ordgömma, quiz, bokstavsmix eller memory av den.
 
-Sidan finns på https://patricktegnefur.github.io/begreppad/
+Sidan finns på https://patricktegnefur.github.io/pluggad/
+
+Verktyget hette först begreppAD. Den gamla adressen skickar vidare (mappen `begreppad/` i repot PatrickTegnefur.github.io). Namnen i webbläsarens minne börjar fortfarande på `begreppad-` och får inte ändras, för då försvinner sparade listor och framsteg.
 
 | Fil | Innehåll |
 |---|---|
 | `listor/standard.js` | Standardlistorna som alla ser. Här fyller du på med begrepp |
+| `listor/figurer.js` | Figurerna som standardlistorna använder |
 | `js/minne.js` | Sparar egna listor, läser och skriver filer, hämtar listor från gamla korsordet |
 | `js/bilder.js` | Förminskar bilder innan de sparas på ett kort |
 | `js/inklistring.js` | Gör om text från Word, pdf, Excel och OneNote till kort |
@@ -15,7 +18,7 @@ Sidan finns på https://patricktegnefur.github.io/begreppad/
 | `js/ovningar.js` | De andra övningarna |
 | `js/filmall.js` | Mall för html-filen till eleverna. Byggs av `bygg/filmall.py`, ändra inte för hand |
 | `js/utskrift.js` | Arbetsblad, kort att klippa ut och facit på A4 |
-| `begreppad.css` | Utseende utöver PT Design 2.0 |
+| `pluggad.css` | Utseende utöver PT Design 2.0 |
 
 Det enda som byggs är `js/filmall.js` (se nedan). Utseendet kommer från PT Design 2.0 (`https://patricktegnefur.github.io/brand/`).
 
@@ -30,7 +33,7 @@ Läraren klistrar in, drar dit eller väljer en bild. Den förminskas till högs
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=7`, och raden med `filmall.js` i `js/sidor.js`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i `index.html` på `?v=10`, och raden med `filmall.js` i `js/sidor.js`.
 Höj siffran på alla ställen när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Arbetsområden

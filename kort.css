@@ -83,7 +83,8 @@
 .fc-alt .fc-bild{max-height:130px;margin:0 auto}
 .fc-facit .fc-bild{margin-bottom:8px}
 .fc-blad .fc-bild{max-height:108px}
-.fc-tavla .fc-bild{max-height:42vh;margin:0 auto 12px}
+.fc-tavla .fc-bild{max-height:42vh;margin:0 auto}
+.fc-tavla__rubrik:not(:empty){display:block;margin-bottom:16px;font-size:.7em}
 .fc-rad{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;min-height:56px;margin-top:36px}
 .fc-rad .pt-knapp{min-height:52px;min-width:150px;white-space:nowrap}
 .pt .fc-val{color:#100e28}.fc-val--ova{background:var(--orange)}.fc-val--ova::before{content:"↻"}.fc-val--kan{background:var(--gron)}.fc-val--kan::before{content:"✓"}
