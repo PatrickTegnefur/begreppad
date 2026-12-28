@@ -94,7 +94,7 @@ dialog.bred{width:min(1000px,calc(100% - 32px))}
 
 /* Svårighet i ordgömman, i inställningarna eller i ett eget kort */
 .nivaval{flex-basis:100%}
-.sida .nivaval{margin:0}.pt .sida .nivaval p{margin:0 0 4px;color:var(--text);font:700 1.05rem var(--font-head)}
+.sida .nivaval{margin:0}.pt .nivaval small+p{margin-top:12px}.pt .sida .nivaval p{margin-bottom:4px;color:var(--text);font:700 1.05rem var(--font-head)}
 
 /* ---------- Sidan Skriv ut ---------- */
 .pt p:has(>.vagrad){max-width:none}
@@ -103,6 +103,7 @@ dialog.bred{width:min(1000px,calc(100% - 32px))}
 .vagrad svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .skrivut{display:grid;gap:24px;grid-template-columns:330px minmax(0,1fr);align-items:start}
 .skrivut>.sida{position:sticky;top:78px}
+.utrad{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}.pt .utrad p{margin:0 0 0 6px}
 .bladval{display:grid;gap:6px;margin-bottom:10px}
 .bladval button{display:block;padding:9px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:300 .88rem/1.4 var(--font-body);text-align:left;cursor:pointer}
 .bladval b{display:block}.bladval span{display:none}.bladval [aria-pressed="true"] span{display:block}.bladval b{font:500 1rem/1.35 var(--font-body)}
@@ -133,7 +134,9 @@ dialog.bred{width:min(1000px,calc(100% - 32px))}
 .blad .namnrad{display:flex;gap:2mm;align-items:end;margin-bottom:6mm!important}
 .namnrad i{flex:1;border-bottom:.75pt solid #000}.namnrad i.kort{flex:0 0 32mm}
 .blad .yta{flex:1;min-height:0;overflow:hidden}
-.blad footer{padding-top:3mm;font-size:8pt;color:#444;text-align:center}
+.blad footer{display:flex;justify-content:center;align-items:center;gap:2.5mm;padding-top:3mm;font:600 8.5pt/1 var(--font-head);color:#000}
+.blad footer img{height:5.5mm}
+.blad.dubbel footer{position:absolute;left:0;right:0;bottom:7mm;padding:0}
 .blad .prad{margin-bottom:1.6mm!important;line-height:1.35}
 .par{display:grid;grid-template-columns:1fr 1fr;gap:0 10mm}
 .blad .pfraga{padding-bottom:6mm}
