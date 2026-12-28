@@ -37,26 +37,39 @@ const KORT = (() => {
   }
 
   /* ---------- Uppläsning ----------
-     Bara röster som finns på enheten (localService) används. Webbläsarens röster på nätet skulle skicka texten till en server. */
+     Förvalet är alltid en röst på enheten (localService), så att ingen text lämnar datorn.
+     Edges svenska röster på nätet (Sofie och Mattias) skickar kortets text till Microsoft och används bara när eleven själv har valt dem i menyn. */
   const tal = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
   if (tal) tal.getVoices();   // listan läses in i bakgrunden, så be om den i förväg
   const LANDET = { sv: 'sv-SE', en: 'en-GB', de: 'de-DE', fr: 'fr-FR', es: 'es-ES' }, SPRAK = { sv: 'svensk', en: 'engelsk', de: 'tysk', fr: 'fransk', es: 'spansk' };
   /* Rösten väljs i fokuslägets meny när enheten har flera. Valet sparas i webbläsaren, ett per språk. */
   const ROST = 'begreppad-rost', valdaRoster = () => { try { return JSON.parse(localStorage.getItem(ROST)) || {}; } catch (e) { return {}; } };
-  const roster = lang => tal ? tal.getVoices().filter(v => v.localService && v.lang.slice(0, 2).toLowerCase() === lang) : [];
-  function rost(lang) {
+  const forSpraket = lang => tal ? tal.getVoices().filter(v => v.lang.slice(0, 2).toLowerCase() === lang) : [];
+  const roster = lang => forSpraket(lang).filter(v => v.localService);
+  const natroster = lang => lang === 'sv' ? forSpraket(lang).filter(v => !v.localService && /^Microsoft .*Online/.test(v.name)) : [];
+  const rostnamn = v => v.name.replace(/^Microsoft | Online.*$| - .*$/g, '');
+  /* utanNat = true ger alltid en röst på enheten */
+  function rost(lang, utanNat = !navigator.onLine) {
     const r = roster(lang), vald = valdaRoster()[lang];
-    return (vald && r.find(v => v.voiceURI === vald)) || r.find(v => v.lang.replace('_', '-') === LANDET[lang]) || r[0];
+    return (vald && [...r, ...(utanNat ? [] : natroster(lang))].find(v => v.voiceURI === vald)) || r.find(v => v.lang.replace('_', '-') === LANDET[lang]) || r[0];
   }
   /* Tal och tecken som de sägs på svenska */
   const DELAR = { 2: 'halv', 3: 'tredjedel', 4: 'fjärdedel', 5: 'femtedel', 6: 'sjättedel', 7: 'sjundedel', 8: 'åttondel', 9: 'niondel', 10: 'tiondel', 100: 'hundradel' };
   const uttal = t => t.replace(/(?<![\d/])(\d+)\/(\d+)(?![\d/])/g, (_, a, b) => !DELAR[b] ? a + ' genom ' + b : a === '1' ? 'en ' + DELAR[b] : a + ' ' + (b === '2' ? 'halva' : DELAR[b] + 'ar'))
     .replace(/²/g, ' upphöjt till 2').replace(/³/g, ' upphöjt till 3').replace(/[·×]/g, ' gånger ').replace(/=/g, ' är lika med ').replace(/ \+ /g, ' plus ').replace(/ [-−–] (?=\d|\(|[a-z](?![a-zåäö]))/g, ' minus ').replace(/−(?=\d)/g, 'minus ').replace(/_{2,}/g, ', ').replace(/\s+/g, ' ').trim();
+  const PROV = { sv: 'Så här låter jag.', en: 'This is how I sound.', de: 'So klinge ich.', fr: 'Voici ma voix.', es: 'Así sueno yo.' };
+  const mening = t => t.charAt(0).toUpperCase() + t.slice(1);
   function rostval(sprak) {
-    return sprak.filter(lang => roster(lang).length > 1).map(lang => {
-      const s = el('select', { className: 'fc-rostval', onchange: () => { try { localStorage.setItem(ROST, JSON.stringify({ ...valdaRoster(), [lang]: s.value })); } catch (e) { /* privat läge */ } tyst(); const u = new SpeechSynthesisUtterance({ sv: 'Så här låter jag.', en: 'This is how I sound.', de: 'So klinge ich.', fr: 'Voici ma voix.', es: 'Así sueno yo.' }[lang]); u.voice = rost(lang); u.lang = u.voice.lang; tal.speak(u); } },
-        roster(lang).map(v => el('option', { value: v.voiceURI }, v.name.replace(/^Microsoft | - .*$/g, '')))); s.value = rost(lang).voiceURI;
-      return el('label', { className: 'fc-rostrad' }, SPRAK[lang].charAt(0).toUpperCase() + SPRAK[lang].slice(1) + ' röst', s);
+    return sprak.filter(lang => roster(lang).length > 1 || natroster(lang).length).map(lang => {
+      const nat = natroster(lang), nu = rost(lang, false), rubrik = mening(SPRAK[lang]) + ' röst';
+      const valj = (v, knapp) => {
+        try { localStorage.setItem(ROST, JSON.stringify({ ...valdaRoster(), [lang]: v.voiceURI })); } catch (e) { /* privat läge */ }
+        knapp.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === knapp));
+        tyst(); const u = new SpeechSynthesisUtterance(PROV[lang]); u.voice = v; u.lang = v.lang; tal.speak(u);
+      };
+      return el('div', { className: 'fc-rostrad' }, el('p', {}, rubrik),
+        el('div', { className: 'pt-pillar', role: 'group', 'aria-label': rubrik }, [...roster(lang), ...nat].map(v => el('button', { type: 'button', className: 'pt-pill', 'aria-pressed': v === nu, onclick: e => valj(v, e.currentTarget) }, rostnamn(v)))),
+        nat.length ? el('small', {}, nat.map(rostnamn).join(' och ') + ' läser via nätet. Då skickas kortets text till Microsoft.') : null);
     });
   }
   const tyst = () => { if (tal) tal.cancel(); };
@@ -67,16 +80,20 @@ const KORT = (() => {
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
     let vakt, omgang = 0;
     const slut = () => { clearInterval(vakt); b.setAttribute('aria-pressed', 'false'); };
-    b.onclick = () => {
-      omgang++; if (b.getAttribute('aria-pressed') === 'true') { tyst(); return slut(); }
-      const denna = omgang, las = delar().filter(([k, del]) => k[del].trim()).map(([k, del, fore]) => [k[del].trim(), sprakFor(k, del), fore]), saknas = las.map(x => x[1]).find(l => !rost(l));
-      info.hidden = !saknas; if (saknas) { info.textContent = 'Det finns ingen ' + SPRAK[saknas] + ' röst på den här enheten. I Windows: Inställningar, Tid och språk, Tal, Lägg till röster.'; return; }
-      tyst(); if (!las.length) return;
-      const yttra = (t, lang) => { const u = new SpeechSynthesisUtterance(t); u.voice = rost(lang); u.lang = u.voice.lang; u.rate = .95; tal.speak(u); return u; };
-      let sist; for (const [t, lang, fore] of las) { if (fore && rost('sv')) yttra(fore, 'sv'); sist = yttra(lang === 'sv' ? uttal(t) : t, lang); }
-      b.setAttribute('aria-pressed', 'true'); sist.onend = sist.onerror = () => { if (denna === omgang) slut(); };
-      clearInterval(vakt); vakt = setInterval(() => { if (!b.isConnected) { tyst(); slut(); } }, 200);   // tystnar när eleven går vidare
+    const las = utanNat => {
+      const denna = ++omgang, texter = delar().filter(([k, del]) => k[del].trim()).map(([k, del, fore]) => [k[del].trim(), sprakFor(k, del), fore]), saknas = texter.map(x => x[1]).find(l => !rost(l, utanNat));
+      info.hidden = !saknas; if (saknas) { tyst(); slut(); info.textContent = 'Det finns ingen ' + SPRAK[saknas] + ' röst på den här enheten. I Windows: Inställningar, Tid och språk, Tal, Lägg till röster.' + (natroster(saknas).length && navigator.onLine ? ' Du kan också välja ' + natroster(saknas).map(rostnamn).join(' eller ') + ' under Inställningar när du övar.' : ''); return; }
+      tyst(); if (!texter.length) return;
+      /* Svarar inte rösten på nätet läser enhetens egen röst i stället */
+      let igang = false; const start = Date.now(), reserv = () => { if (denna === omgang && !utanNat) las(true); };
+      const yttra = (t, lang) => { const u = new SpeechSynthesisUtterance(t); u.voice = rost(lang, utanNat); u.lang = u.voice.lang; u.rate = .95;
+        if (!u.voice.localService) { u.onstart = () => { igang = true; }; u.onerror = e => { if (!/^(interrupted|canceled)$/.test(e.error)) reserv(); }; }
+        tal.speak(u); return u; };
+      let sist; for (const [t, lang, fore] of texter) { if (fore && rost('sv', utanNat)) yttra(fore, 'sv'); sist = yttra(lang === 'sv' ? uttal(t) : t, lang); }
+      const harNat = texter.some(x => !rost(x[1], utanNat).localService); b.setAttribute('aria-pressed', 'true'); sist.onend = () => { if (denna === omgang) slut(); }; if (sist.voice.localService) sist.onerror = sist.onend;
+      clearInterval(vakt); vakt = setInterval(() => { if (!b.isConnected) { tyst(); slut(); } else if (harNat && !igang && Date.now() - start > 4000) reserv(); }, 200);   // tystnar när eleven går vidare
     };
+    b.onclick = () => { if (b.getAttribute('aria-pressed') === 'true') { omgang++; tyst(); return slut(); } las(!navigator.onLine); };
     tangenter(b, e => { if (e.key.toLowerCase() === 'l' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && !b.hidden) b.click(); });
     const hel = el('span', { className: 'fc-lasare' }, b, info); hel.knapp = b;
     hel.tyst = () => { if (b.getAttribute('aria-pressed') === 'true') { omgang++; tyst(); slut(); } info.hidden = true; }; return hel;

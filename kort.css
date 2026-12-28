@@ -170,8 +170,9 @@
 .fc-meny{position:relative}
 .fc-meny__ruta{position:absolute;z-index:60;top:calc(100% + 8px);right:0;width:min(320px,100vw - 28px);padding:16px;border:1px solid var(--kant);border-radius:var(--radius-md);background:var(--surface);box-shadow:0 12px 40px rgba(16,14,40,.3)}
 .pt .fc-meny__ruta p{margin:0 0 12px;font:700 1.05rem var(--font-head);overflow-wrap:break-word}
-.fc-rostrad{display:block;margin-top:14px;color:var(--muted);font-size:.9rem}
-.fc-rostval{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:300 1rem var(--font-body)}
+.fc-rostrad{margin-top:14px;color:var(--muted);font-size:.9rem}
+.fc-rostrad .pt-pillar{max-height:170px;margin-top:6px;overflow-y:auto}
+.fc-rostrad small{display:block;margin-top:8px;font-size:.85rem;line-height:1.45}
 /* Innehållet står mitt i fönstret om det får plats, annars rullar sidan */
 .fc-fokus{flex:1;display:flex;flex-direction:column;justify-content:safe center}
 .fc-fokus>*{width:100%;max-width:960px;margin-inline:auto}
