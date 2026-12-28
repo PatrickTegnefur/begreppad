@@ -1,8 +1,9 @@
 /* Övningarna. OVNINGAR.korsord(ruta, ord, el, knapp, val) ritar ett korsord i rutan. De andra fungerar likadant.
    ord   en lista med { id, t: begrepp, f: förklaring }
-   val   { variant, minne, niva }, alla kan utelämnas
+   val   { variant, minne, niva, storre }, alla kan utelämnas
      variant   en färdig layout (korsord och ordgömma), så att alla elever får samma
      niva      1, 2 eller 3, hur svår en ny ordgömma ska vara (NIVAER)
+     storre    så många extra rader och kolumner en ny ordgömma får (STORLEKAR)
      minne     { las(), spara(data) }, finns bara när en elev övar
    Korsord och ordgömma lämnar tillbaka sin variant, så att den kan läggas i en elevlänk. */
 const OVNINGAR = {}, HJALP = {};   // HJALP: det som utskriften också behöver
@@ -109,10 +110,11 @@ const NIVAER = {
   2: ['Mellan', [[1, 0], [0, 1], [1, 1], [1, -1]], 'Orden ligger åt höger, nedåt eller snett, alltid framlänges.'],
   3: ['Svår', [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]], 'Orden ligger åt alla håll, även baklänges.']
 };
+const STORLEKAR = { 0: 'Normal', 3: 'Större', 6: 'Störst' };
 const nivatext = v => v && Object.hasOwn(NIVAER, v.r) ? NIVAER[v.r][2] : 'Orden ligger åt höger, nedåt eller snett nedåt.';
-OVNINGAR.ordgomma = (ruta, ord, el, knapp, { variant, minne, niva = 2 } = {}) => {
+OVNINGAR.ordgomma = (ruta, ord, el, knapp, { variant, minne, niva = 2, storre = 0 } = {}) => {
   const o2 = ord.map(o => ({ ...o, s: rena(o.t) })).sort((a, b) => b.s.length - a.s.length), RIKT = NIVAER[niva][1];
-  let N = Math.max(o2[0].s.length, Math.ceil(Math.sqrt(o2.reduce((s, o) => s + o.s.length, 0) * 1.7))), g;
+  let N = Math.max(o2[0].s.length, Math.ceil(Math.sqrt(o2.reduce((s, o) => s + o.s.length, 0) * 1.7))) + storre, g;
   const given = variant && variant.n > 0 && variant.n <= 40 && typeof variant.g === 'string' && [...variant.g].length === variant.n ** 2;
   if (given) { N = variant.n; const b = [...variant.g]; g = Array.from({ length: N }, (_, y) => b.slice(y * N, y * N + N)); }
   for (let forsok = 0; !given; forsok++) {
@@ -179,5 +181,5 @@ OVNINGAR.memory = (ruta, ord, el) => {
   ruta.replaceChildren(rubrik, el('div', { className: 'mem' }, kort.map(k => k.b)));
 };
 
-Object.assign(HJALP, { NIVAER, nivatext, blanda, rena, franVariant, delar, antalOrd, grans, GRANSTEXT });
+Object.assign(HJALP, { NIVAER, STORLEKAR, nivatext, blanda, rena, franVariant, delar, antalOrd, grans, GRANSTEXT });
 }
