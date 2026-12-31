@@ -110,6 +110,121 @@ Minne.standardlista({
   ]
 });
 
+/* Räknesätten, Delbarhet, Kvadrater och Enheter hör ihop med träningen i matteverktyg (delbarhet/, kvadrater/, enheter/), som länkar hit med listans id. */
+Minne.standardlista({
+  id: 'raknesatt', namn: 'Räknesätten', amne: 'Matematik', omrade: 'Tal', ak: [7],
+  ord: [
+    ['term', 'Term', 'Tal som adderas eller subtraheras'],
+    ['faktor', 'Faktor', 'Tal som multipliceras med ett annat tal'],
+    ['tecken', 'Likhetstecken', 'Tecken som visar att båda sidor är lika mycket värda'],
+    ['addition', 'Addition', 'Räknesättet som ger en summa'],
+    ['subtraktion', 'Subtraktion', 'Räknesättet som ger en differens'],
+    ['multiplikation', 'Multiplikation', 'Räknesättet som ger en produkt'],
+    ['division', 'Division', 'Räknesättet som ger en kvot'],
+    ['overslag', 'Överslag', 'Ungefärlig beräkning med avrundade tal'],
+    ['avrunda', 'Avrunda', 'Byta ett tal mot ett enklare tal som ligger nära'],
+    ['prioritet', 'Prioriteringsregler', 'Reglerna för i vilken ordning ett uttryck räknas']
+  ]
+});
+
+Minne.standardlista({
+  id: 'delbarhet-primtal', namn: 'Delbarhet och primtal', amne: 'Matematik', omrade: 'Tal', ak: [7],
+  ord: [
+    ['delbar', 'Delbar', 'När divisionen med ett heltal går jämnt ut'],
+    ['delare', 'Delare', 'Heltal som ett annat tal kan divideras med utan rest'],
+    ['multipel', 'Multipel', 'Tal som finns i ett annat tals multiplikationstabell'],
+    ['primtal', 'Primtal', 'Heltal större än 1 som bara är delbart med 1 och sig självt'],
+    ['sammansatt', 'Sammansatt tal', 'Heltal större än 1 som inte är ett primtal'],
+    ['primfaktor', 'Primfaktor', 'Faktor som är ett primtal'],
+    ['faktortrad', 'Faktorträd', 'Bild som visar hur ett tal delas upp i primtal, kallas också primtalsträd'],
+    ['rest', 'Rest', 'Det som blir över när en division inte går jämnt ut'],
+    ['siffersumma', 'Siffersumma', 'Summan av siffrorna i ett tal'],
+    ['jamnt', 'Jämnt tal', 'Heltal som är delbart med 2'],
+    ['udda', 'Udda tal', 'Heltal som inte är delbart med 2'],
+    ['sgd', 'SGD', 'Förkortning för det största tal som två tal båda är delbara med'],
+    ['mgm', 'MGM', 'Förkortning för det minsta positiva tal som finns i två tals tabeller']
+  ]
+});
+
+Minne.standardlista({
+  id: 'kvadrater-rotter', namn: 'Kvadrater och rötter', amne: 'Matematik', omrade: 'Tal', ak: [7, 8],
+  ord: [
+    ['kvadrattal', 'Kvadrattal', 'Produkten när ett heltal multipliceras med sig självt'],
+    ['kvadratrot', 'Kvadratrot', 'Det positiva tal som multiplicerat med sig självt ger talet under rottecknet'],
+    ['rottecken', 'Rottecken', 'Tecknet √'],
+    ['kvadrera', 'Kvadrera', 'Multiplicera ett tal med sig självt'],
+    ['bas', 'Bas', 'Talet som multipliceras med sig självt i en potens, till exempel 5 i 5²'],
+    ['exponent', 'Exponent', 'Talet som visar hur många gånger basen är faktor, till exempel 2 i 5²'],
+    ['potens', 'Potens', 'Kortare skrivsätt för upprepad multiplikation med samma tal'],
+    ['kubiktal', 'Kubiktal', 'Produkten när ett heltal är faktor tre gånger, till exempel 8 = 2 · 2 · 2'],
+    ['tiopotens', 'Tiopotens', 'Potens där basen är 10']
+  ]
+});
+
+Minne.standardlista({
+  id: 'enheter-prefix', namn: 'Enheter och prefix', amne: 'Matematik', omrade: 'Mätning', ak: [7],
+  ord: [
+    ['enhet', 'Enhet', 'Det man mäter i, till exempel meter eller gram'],
+    ['matetal', 'Mätetal', 'Talet framför enheten'],
+    ['storhet', 'Storhet', 'Egenskap som går att mäta, till exempel längd, massa eller tid'],
+    ['prefix', 'Prefix', 'Ord före en enhet som visar hur stor den är, till exempel kilo'],
+    ['kilo', 'Kilo', 'Prefix som betyder tusen'],
+    ['hekto', 'Hekto', 'Prefix som betyder hundra'],
+    ['deci', 'Deci', 'Prefix som betyder tiondel'],
+    ['centi', 'Centi', 'Prefix som betyder hundradel'],
+    ['milli', 'Milli', 'Prefix som betyder tusendel'],
+    ['massa', 'Massa', 'Storhet som mäts i kilogram'],
+    ['hektar', 'Hektar', 'Arean av en kvadrat med sidan 100 meter'],
+    ['ton', 'Ton', 'Tusen kilogram'],
+    ['kubikdecimeter', 'Kubikdecimeter', 'Volym som är precis lika stor som en liter']
+  ]
+});
+
+Minne.standardlista({
+  id: 'statistik', namn: 'Lägesmått och diagram', amne: 'Matematik', omrade: 'Statistik och sannolikhet', ak: [7, 8],
+  ord: [
+    ['medelvarde', 'Medelvärde', 'Summan av alla värden dividerad med antalet värden'],
+    ['median', 'Median', 'Värdet i mitten när alla värden står i storleksordning'],
+    ['typvarde', 'Typvärde', 'Värdet som förekommer flest gånger'],
+    ['variationsbredd', 'Variationsbredd', 'Skillnaden mellan det största och det minsta värdet'],
+    ['frekvens', 'Frekvens', 'Hur många gånger ett värde förekommer'],
+    ['relativ', 'Relativ frekvens', 'Frekvensen dividerad med antalet värden, ofta i procent'],
+    ['stapel', 'Stapeldiagram', 'Diagram där höjden visar frekvensen för varje kategori, med mellanrum mellan'],
+    ['cirkel', 'Cirkeldiagram', 'Diagram där det hela är delat i sektorer'],
+    ['linje', 'Linjediagram', 'Diagram som visar hur något ändras över tid']
+  ]
+});
+
+Minne.standardlista({
+  id: 'sannolikhet', namn: 'Sannolikhet', amne: 'Matematik', omrade: 'Statistik och sannolikhet', ak: [8],
+  ord: [
+    ['sannolikhet', 'Sannolikhet', 'Hur troligt något är, ett tal från 0 till 1'],
+    ['utfall', 'Utfall', 'Ett möjligt resultat av ett slumpförsök'],
+    ['handelse', 'Händelse', 'Ett eller flera utfall som man är intresserad av'],
+    ['gynnsamma', 'Gynnsamma utfall', 'De utfall som ger den händelse man räknar på'],
+    ['likformig', 'Likformig sannolikhet', 'När alla utfall är lika troliga'],
+    ['trad', 'Träddiagram', 'Diagram med grenar som visar alla utfall i flera steg'],
+    ['slumpforsok', 'Slumpförsök', 'Försök där resultatet inte går att veta i förväg'],
+    ['komplement', 'Komplementhändelse', 'Att en händelse inte inträffar']
+  ]
+});
+
+Minne.standardlista({
+  id: 'samband', namn: 'Samband och funktioner', amne: 'Matematik', omrade: 'Algebra och samband', ak: [8, 9],
+  ord: [
+    ['funktion', 'Funktion', 'Samband där varje x-värde ger exakt ett y-värde'],
+    ['proportionell', 'Proportionellt samband', 'Samband där kvoten mellan y och x alltid är densamma'],
+    ['linjart', 'Linjärt samband', 'Samband vars graf är en rät linje'],
+    ['graf', 'Graf', 'Bilden av ett samband i ett koordinatsystem'],
+    ['koordinatsystem', 'Koordinatsystem', 'Två tallinjer som korsar varandra i rät vinkel'],
+    ['origo', 'Origo', 'Punkten där axlarna korsar varandra'],
+    ['kvadrant', 'Kvadrant', 'En av de fyra delarna i ett koordinatsystem'],
+    ['koordinater', 'Koordinater', 'Två tal som anger en punkts läge'],
+    ['k-varde', 'Riktningskoefficient', 'Visar hur mycket y ändras när x ökar med 1, kallas också k-värde'],
+    ['m-varde', 'm-värde', 'Det y-värde där en rät linje skär y-axeln']
+  ]
+});
+
 Minne.standardlista({
   id: 'biologi', namn: 'Cellen och livet', amne: 'Biologi', ak: [7],
   ord: [
