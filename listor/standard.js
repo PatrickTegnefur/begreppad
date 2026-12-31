@@ -136,7 +136,7 @@ Minne.standardlista({
     ['primtal', 'Primtal', 'Heltal större än 1 som bara är delbart med 1 och sig självt'],
     ['sammansatt', 'Sammansatt tal', 'Heltal större än 1 som inte är ett primtal'],
     ['primfaktor', 'Primfaktor', 'Faktor som är ett primtal'],
-    ['faktortrad', 'Faktorträd', 'Bild som visar hur ett tal delas upp i primtal'],
+    ['faktortrad', 'Faktorträd', 'Bild som visar hur ett tal delas upp i primtal, kallas också primtalsträd'],
     ['rest', 'Rest', 'Det som blir över när en division inte går jämnt ut'],
     ['siffersumma', 'Siffersumma', 'Summan av siffrorna i ett tal'],
     ['jamnt', 'Jämnt tal', 'Heltal som är delbart med 2'],
